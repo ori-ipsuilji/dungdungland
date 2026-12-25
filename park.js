@@ -115,7 +115,7 @@ function duckStep(o, dt, t) {
     if (o.hop) { const h = o.hop; h.t += dt; const k = Math.min(1, h.t / h.d); o.y = h.y + (ty - h.y) * k + Math.sin(k * PI) * h.h; if (k >= 1) { o.hop = null; o.y = ty; land(o, wet); } } else o.y += (ty - o.y) * Math.min(1, dt * 14);
   }
   // 몸짓 목표값
-  const z = zoneAt(o.x, o.z), seated = !mv && !o.ride && !o.hop && !o.act?.free, pose = seated && (o.lie && z?.pose ? 'nap' : z?.pose), b = calm ? .3 : 1; o.zone = z;
+  const z = zoneAt(o.x, o.z), seated = !mv && !o.ride && !o.hop && !o.act?.free, pose = seated && (o.lie && z?.pose ? 'nap' : z?.pose), b = calm ? .3 : 1; if (o.zone && o.zone !== z) plain(o); o.zone = z;
   o.ph += dt * (mv ? 2 + sp * 1.9 : 2.1); const s = Math.sin(o.ph), c = Math.cos(o.ph);
   Object.assign(P, { y: 0, px: 0, rz: 0, hx: 0, hy: 0, wl: 0, wr: 0, wf: 0, fl: 0, fr: 0, ey: 1, sc: 0 });
   if (o.hop) { P.wl = P.wr = 1.25; P.fl = P.fr = .7; P.px = -.15; }
@@ -170,6 +170,8 @@ const hat = o => { o.m.sh.visible = !!o.sheep; o.m.nc.visible = !!o.cap && !o.sh
 const FOOD = ['milk', 'sik', 'ice', 'egg'], TEMP = { fan: ['fan'], book: ['read'], potato: ['roast', 'eat'], mallow: ['roast', 'eat'] };
 // 인형은 다른 걸 잠깐 들었다 놓아도 그대로 남는다
 const setItem = (o, k) => { if (k === 'doll') o.doll = 1; if (!k && o.doll) k = 'doll'; const was = FOOD.includes(o.item); o.item = k; o.m.it.visible = !!k; if (k) o.m.it.geometry = o.m.items[k]; if (o === me && on && was !== FOOD.includes(k)) acts(); };
+// 공간을 나가면 기본 모습(수건만 얹은 오리)으로. 소품을 새로 만들면 여기에 더한다
+function plain(o) { const had = o.item || o.sheep || o.cap || o.tube; o.doll = 0; o.sheep = o.cap = o.tube = false; o.lie = o.drift = 0; hat(o); setItem(o, null); o.m.fo.visible = false; if (had && o === me) Net.send('st', state()); }
 // 구경하던 사람이 하는 반응: 하고 있던 일은 끊지 않는다
 const react = (o, k, d) => { if (!o.act?.f && !o.path.length && !o.ride) act(o, k, d); };
 const near = z => ducks.filter(o => o !== me && o.zone === z && !o.path.length).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
