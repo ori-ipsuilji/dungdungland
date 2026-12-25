@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>둥둥랜드</title><meta property="og:image" content="https://ori-ipsuilji.github.io/dungdungland/og.jpg"><meta property="og:title" content="둥둥랜드"><meta property="og:description" content="오리가 되어 같이 목욕하는 온라인 목욕탕. 별명만 정하면 바로 입장!">
-<meta name="claude:search" content="온라인 3D 목욕 테마파크의 눌러보는 시안. 수건을 얹은 아기 오리가 되어 온탕, 냉탕, 노천탕, 사우나, 찜질방, 얼음방, 외기욕장, 매점을 걸어 다니고, 초대 링크로 들어온 친구들과 말하고 물을 끼얹고 물미끄럼틀과 대야 관람차를 탄다. 눈 내리는 언덕과 민트색 타일 광장이 낮, 노을, 밤으로 바뀐다. 가상 목욕탕, 온라인 사우나, 찜질방 게임이라고도 부를 수 있다.">
+<title>둥둥랜드</title><meta property="og:image" content="https://ori-ipsuilji.github.io/dungdungland/og.jpg"><meta property="og:title" content="둥둥랜드"><meta property="og:description" content="오리가 되어 다 같이 목욕하는 온라인 목욕탕. 별명만 정하면 바로 입장!">
+<meta name="claude:search" content="접속한 사람들이 다 같이 노는 온라인 3D 목욕탕. 수건을 얹은 아기 오리가 되어 온탕, 냉탕, 노천탕, 사우나, 찜질방, 얼음방, 외기욕장, 매점을 걸어 다니고, 거기 있는 사람들과 말하고 물을 끼얹고 물미끄럼틀과 대야 관람차를 탄다. 눈 내리는 언덕과 민트색 타일 광장이 낮, 노을, 밤으로 바뀐다. 가상 목욕탕, 온라인 사우나, 찜질방 게임이라고도 부를 수 있다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
 <style>
 :root{color-scheme:light;--ink:#173f3d;--red:#d93a2b;--mint:#d3eee4;--paper:#fffdf6;--line:#a9d3c6}
@@ -53,7 +53,7 @@ header>*{pointer-events:auto}
 .tag.fr{background:#ffe08a}.del{min-height:30px;padding:0 9px;font-size:13px;margin-left:auto;background:#fff}#ans li{display:flex;align-items:center}#ans li span{flex:1;overflow-wrap:anywhere}
 button:disabled{opacity:.6;cursor:default}body{user-select:none;-webkit-user-select:none;overscroll-behavior:none}input{user-select:text;-webkit-user-select:text}
 #join>.in:last-child{flex-wrap:wrap}#cols{flex-wrap:wrap;gap:8px 9px}#cols button{width:40px;height:40px;min-height:40px}.bub{z-index:2}@media(max-width:699px){#feed{top:114px}}@media(min-width:700px){#acts{flex-wrap:wrap;overflow:visible}#nav{flex-wrap:wrap;overflow:visible}#nav button{min-height:38px;padding:3px 11px}}
-#play{display:none}.on #play{display:block}.on #join,.on #load{display:none}
+header{z-index:2}#pop{z-index:4}#plist .in{flex:none}#plist .in button{flex:none;white-space:nowrap;padding:0 11px}#play{display:none}.on #play{display:block}.on #join,.on #load{display:none}
 #join{display:grid;gap:9px}.in{display:flex;gap:8px}
 input{flex:1;height:46px;font-size:16px;border:1px solid #6fa99a;border-radius:12px;padding:0 12px;background:#fff}
 .sw{width:44px;border-radius:50%;padding:0;border:4px solid var(--paper);box-shadow:0 0 0 1px #6fa99a}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
@@ -70,19 +70,19 @@ small{font-size:13px}#ask{display:flex;justify-content:space-between;align-items
 <header><div id="logo"><h1>둥둥랜드</h1><p id="who"></p></div>
 <div id="tools"><button id="pbtn" class="go">친구 초대</button><div id="mood" role="group" aria-label="시간대"></div><button id="map">전체 보기</button><button id="snd" aria-pressed="false">소리 켜기</button><button id="hide">화면만 보기</button></div></header>
 <div id="feed" aria-live="polite"></div><p id="off" role="status" hidden>연결이 끊겼어요. 다시 잇는 중…</p>
-<section id="pop" aria-label="친구" hidden><div class="hd"><h2>같이 목욕할 친구</h2><button id="pclose">닫기</button></div><ul id="plist"></ul><p id="pn"></p><input id="link" readonly aria-label="초대 링크"><div class="in"><button id="copy" class="go">링크 복사</button><button id="share">보내기</button></div><small>이 링크를 가진 사람은 누구나 들어올 수 있어요. 친한 사람에게만 보내주세요.</small></section>
+<section id="pop" aria-label="같이 있는 사람들" hidden><div class="hd"><h2>같이 있는 사람들</h2><button id="pclose">닫기</button></div><ul id="plist"></ul><p id="pn"></p><input id="link" readonly aria-label="초대 링크"><div class="in"><button id="copy" class="go">링크 복사</button><button id="share">보내기</button></div><small id="ps"></small><button id="swap"></button></section>
 <main id="dock">
 <p id="load" role="status">둥둥랜드 문 여는 중…</p>
 <form id="join" hidden><h2 id="jt"></h2><p id="js"></p>
 <div class="in"><input id="nick" maxlength="8" aria-label="별명" aria-describedby="oops" placeholder="별명 (8자까지)" autocomplete="off"><button id="go" class="go">입수하기</button></div><p id="oops" role="alert" hidden></p>
 <div class="row" id="cols" role="group" aria-label="수건 무늬"></div>
-<div class="in"><button type="button" id="dice">아무거나 골라줘</button><button type="button" id="newroom" hidden>새 탕 만들기</button><button type="button" id="solo">혼자 둘러보기</button></div></form>
+<div class="in"><button type="button" id="dice">아무거나 골라줘</button><button type="button" id="newroom" hidden>우리끼리 탕으로</button><button type="button" id="solo" hidden>혼자 둘러보기</button></div></form>
 <section id="play"><div id="top"><h2 id="zn"></h2><div id="heat"><b id="hour"></b><span>따끈함</span><div id="warm"><i></i></div><button id="fold" aria-expanded="true">접기</button></div></div>
 <p id="zd" aria-live="polite"></p>
 <div id="talk" hidden><ul id="ans"></ul><form id="say"><div class="in"><input id="msg" maxlength="40" aria-label="내 답" placeholder="내 답 남기기" autocomplete="off"><button class="go">남기기</button></div></form><div id="ask"><small id="note"></small><button id="nq" type="button">다른 질문</button></div></div>
-<div class="row" id="acts"></div><form id="chat"><div class="in"><input id="line" maxlength="60" aria-label="친구에게 한마디" placeholder="친구에게 한마디" autocomplete="off" enterkeyhint="send"><button>말하기</button></div></form><div class="row" id="course"></div><nav class="row" id="nav" aria-label="구역 이동"></nav></section>
+<div class="row" id="acts"></div><form id="chat"><div class="in"><input id="line" maxlength="60" aria-label="모두에게 한마디" placeholder="모두에게 한마디" autocomplete="off" enterkeyhint="send"><button>말하기</button></div></form><div class="row" id="course"></div><nav class="row" id="nav" aria-label="구역 이동"></nav></section>
 </main><button id="wake" hidden>돌아가기</button>
 <script src="vendor/three-0.149.0.min.js"></script>
 <script>if(!window.THREE)document.getElementById('load').textContent='3D 도구를 불러오지 못했어요. 새로고침해 주세요.'</script>
-<script src="world.js"></script><script src="duck.js"></script><script src="net.js"></script><script src="park.js"></script>
+<script src="world.js?v=2"></script><script src="duck.js?v=2"></script><script src="net.js?v=2"></script><script src="park.js?v=2"></script>
 </body></html>
