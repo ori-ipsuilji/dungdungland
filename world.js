@@ -31,7 +31,7 @@ function surf(x, z) {
   return y;
 }
 const SLIDE = window.THREE && new THREE.CatmullRomCurve3([V(8, UP + 1.5, -15.6), V(8, UP + 1.2, -13.4), V(6.6, UP + .35, -10.6), V(4.3, 2.75, -8.6), V(4.6, 2.2, -6), V(6.9, 1.75, -4.4), V(6.6, 1.4, -1.8), V(4.2, 1.15, -.4), V(2.6, .72, 1.4)]);
-const BLOCK = [[33.6, -13, 54.4, -10.4], ...[34, 39, 44, 49, 54].map(x => [x - .3, -13, x + .3, -7.2]), [27.6, -13, 34.4, -9.3], [27.6, -13, 28.4, -6.2], [54.6, -13, 60.8, -10.1], [28.7, 12.2, 35.3, 13.8],
+const BLOCK = [[-15.4, -2.5, -14.2, -1.3], [33.6, -13, 54.4, -10.4], ...[34, 39, 44, 49, 54].map(x => [x - .3, -13, x + .3, -7.2]), [27.6, -13, 34.4, -9.3], [27.6, -13, 28.4, -6.2], [54.6, -13, 60.8, -10.1], [28.7, 12.2, 35.3, 13.8],
   [-22.6, -8, -13.4, -7], [-22.6, -8, -22, -.7], [-14, -8, -13.4, -.7], [-22, -6.6, -20.3, -3.7], [-22.2, 4.6, -14.8, 5.2], [-14.4, 11, -5.6, 12.3], [8.2, 8.6, 15.8, 12.2], [-20.6, 16.5, -14.4, 17.9], [-4.8, 18.3, -3.3, 19.7], [3.3, 18.3, 4.8, 19.7],
   [8.8, -8.8, 13.2, -7.7], [-26, -14, -2.6, -13], [2.6, -14, 26, -13], [-3.2, -14, -2.6, -8.8], [2.6, -14, 3.2, -8.8], [-24, -25, -14, -17.4], [13, -23, 21, -19.4], [-26, -27, 26, -25.6], [6.9, -15.2, 9.1, -13]];
 const BLOW = SLIDE ? SLIDE.getPoints(60).filter(p => p.y < 2.2 && p.z < -1) : [];
@@ -134,6 +134,8 @@ const World = scene => {
   bx('#38474b', -21.2, .75, -5.2, 1.25, 1.2, 1.15, .1); bx('#ff7a2c', -21.2, .68, -4.6, .75, .5, .06, .04, undefined, 'e'); for (let i = 0; i < 4; i++) bx('#38474b', -21.47 + i * .18, .68, -4.55, .05, .5, .05, .02); for (let i = 0; i < 22; i++) add('m', pick(rockG), pick(['#8b979b', '#6b787d', '#a3664f']), [-21.2 + rnd(-.5, .5), 1.4 + rnd(0, .28), -5.2 + rnd(-.42, .42)], [rnd(0, 6), rnd(0, 6), 0], [.2, .17, .2]); cy('#38474b', -21.6, 3, -5.6, .13, .13, 3.2, undefined, 'm', 12);
   cy('#b97b47', -20.2, .42, -3.2, .28, .23, .5); add('m', tor(.27, .03), '#e8c38d', [-20.2, .5, -3.2], [PI / 2, 0, 0]); bx('#8f5732', -20, .8, -3.2, .06, .8, .06, .02, [0, 0, -.5]);
   bx('#ffd68a', -15.6, 2.65, -7.24, 1.5, 1, .08, .03, undefined, 'e'); bx('#8f5732', -15.6, 2.65, -7.2, .08, 1, .1, .02); bx('#8f5732', -15.6, 2.65, -7.2, 1.5, .08, .1, .02);
+
+  cy('#8f5732', -14.8, .42, -1.9, .62, .55, .6); cy('#d19a62', -14.8, .72, -1.9, .68, .68, .08);
 
   /* 외기욕 데크 */
   for (let i = 0; i < 11; i++) bx(i % 2 ? '#c58f60' : '#d29d6d', -12.1 + i * .56, .19, -5, .52, .2, 5.2, .04);
@@ -286,10 +288,13 @@ const World = scene => {
   const bm = new THREE.InstancedMesh(new THREE.SphereGeometry(.1, 8, 6), new THREE.MeshBasicMaterial(), bulbs.length); bulbs.forEach((p, i) => { bm.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y - .1, p.z)); bm.setColorAt(i, new THREE.Color(['#ffe08a', '#ff9db0', '#9be8dc', '#ffc27a'][i % 4])); }); scene.add(bm);
 
   /* 모래시계 */
-  const hg = new THREE.Group(), hm = c => new THREE.MeshLambertMaterial({ color: c }), sand = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.ConeGeometry(.32, .5, 18), hm('#e8553f')); m.geometry.translate(0, i ? .25 : -.25, 0); if (!i) m.geometry.rotateX(0); hg.add(m); return m; });
-  sand[0].rotation.x = 0; for (const s of [-1, 1]) { const p = new THREE.Mesh(cyl(.45, .45, .1, 20), hm('#8f5732')); p.position.y = s * .68; hg.add(p); const g = new THREE.Mesh(new THREE.ConeGeometry(.4, .64, 18, 1, true), new THREE.MeshPhongMaterial({ color: '#dff6f4', transparent: true, opacity: .35, shininess: 100 })); g.position.y = s * .32; g.rotation.x = s > 0 ? PI : 0; hg.add(g); } hg.position.set(-19.8, 2.5, -7.05); scene.add(hg);
+  const hg = new THREE.Group(), hm = c => new THREE.MeshLambertMaterial({ color: c }), sm = hm('#1fb3b8');
+  // 위 모래는 뒤집힌 고깔로 줄고, 아래 모래는 바닥부터 차오른다. f: 위에 남은 양
+  const sTop = new THREE.Mesh(new THREE.ConeGeometry(.33, .53, 20).rotateX(PI).translate(0, .265, 0), sm), sBot = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 20), sm), sRun = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, 1, 6).translate(0, -.5, 0), sm), sY = [...sBot.geometry.attributes.position.array]; hg.add(sTop, sBot, sRun);
+  const setSand = (f, run) => { const k = Math.cbrt(1 - (1 - f) * .8), h = .59 * (1 - k), q = sBot.geometry.attributes.position; sTop.visible = f > .002; sTop.scale.setScalar(Math.max(.01, Math.cbrt(f))); sTop.position.y = .02; sBot.visible = f < .998; for (let i = 0; i < q.count; i++) { const up = sY[i * 3 + 1] > 0, r = up ? .355 * k : .355; q.setXYZ(i, sY[i * 3] * r, -.62 + (up ? h : 0), sY[i * 3 + 2] * r); } q.needsUpdate = true; sRun.visible = run && f > .002; sRun.scale.y = Math.max(.02, .62 - h); };
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(s > 0 ? cyl(.3, .4, .07, 24) : cyl(.45, .45, .1, 20), hm('#fff3dc')); p.position.y = s * .68; hg.add(p); const g = new THREE.Mesh(new THREE.ConeGeometry(.4, .64, 18, 1, true), new THREE.MeshPhongMaterial({ color: '#dff6f4', transparent: true, opacity: .35, shininess: 100 })); g.position.y = s * .32; g.rotation.x = s > 0 ? PI : 0; hg.add(g); } hg.position.set(-14.8, 1.62, -1.9); hg.scale.setScalar(1.3); scene.add(hg);
 
-  return { quilts, flame, disco, mats, lamps, bulbs, board, setChalk, noren, wheel, cabins, hg, sand, canvasTex };
+  return { quilts, flame, disco, mats, lamps, bulbs, board, setChalk, noren, wheel, cabins, hg, setSand, canvasTex };
 };
 
 /* ---------- 물 ---------- */
