@@ -10,6 +10,7 @@ const POOLS = [
   { id: 'hot', x: 0, z: 4, rx: 5.4, rz: 5.4, base: 0, a: '#4fd6c4', b: '#0b7f86' },
   { id: 'cold', x: -18.5, z: 8, rx: 3.2, rz: 2.4, base: 0, box: 1, a: '#3fb2ee', b: '#0c4fa8' },
   { id: 'out', x: -2.5, z: -21, rx: 7.4, rz: 4.1, base: UP, a: '#5fcfc6', b: '#0f6f7e' },
+  { id: 'wave', x: 49, z: 11, rx: 8.4, rz: 4.8, base: 0, box: 1, a: '#58c8f0', b: '#1673c4' },
 ];
 const WATER = .52, RIM = .62;
 const inPool = (p, x, z, pad = 0) => p.box ? Math.abs(x - p.x) < p.rx + pad && Math.abs(z - p.z) < p.rz + pad : ((x - p.x) / (p.rx + pad)) ** 2 + ((z - p.z) / (p.rz + pad)) ** 2 < 1;
@@ -19,6 +20,7 @@ const STEP = [
   [-18, -4, 8.4, 6.6, .12], [-17.1, -4.85, 6, 1.3, .62], [-17.1, -6.25, 6, 1.5, 1.15],
   [-9.3, -5, 6.2, 5.2, .3], [-11.3, -5, 1.1, 2.6, .78], [-9.3, -5, 1.1, 2.6, .78], [-7.3, -5, 1.1, 2.6, .78],
   [11, -5.4, 5, 4, .5], [-13, 13.4, .8, .8, .42], [-11, 13.4, .8, .8, .42], [-9, 13.4, .8, .8, .42], [-7, 13.4, .8, .8, .42],
+  [44, -8.8, 20, 6.4, .35], [31, -8.6, 6, 5, .12], [57.6, -8.4, 5.6, 4.4, .45], [32, 11.55, 6.4, .8, .45], [32, 14.45, 6.4, .8, .45],
 ];
 const ground = (x, z) => z < -13.5 ? UP : z < -9 && Math.abs(x) < 2.6 ? UP * (-9 - z) / 4.5 : 0;
 function surf(x, z) {
@@ -29,11 +31,14 @@ function surf(x, z) {
   return y;
 }
 const SLIDE = window.THREE && new THREE.CatmullRomCurve3([V(8, UP + 1.5, -15.6), V(8, UP + 1.2, -13.4), V(6.6, UP + .35, -10.6), V(4.3, 2.75, -8.6), V(4.6, 2.2, -6), V(6.9, 1.75, -4.4), V(6.6, 1.4, -1.8), V(4.2, 1.15, -.4), V(2.6, .72, 1.4)]);
-const BLOCK = [[-22.6, -8, -13.4, -7], [-22.6, -8, -22, -.7], [-14, -8, -13.4, -.7], [-22, -6.6, -20.3, -3.7], [-22.2, 4.6, -14.8, 5.2], [-14.4, 11, -5.6, 12.3], [8.2, 8.6, 15.8, 12.2], [-20.6, 16.5, -14.4, 17.9], [-4.8, 18.3, -3.3, 19.7], [3.3, 18.3, 4.8, 19.7],
+const BLOCK = [[33.6, -13, 54.4, -10.4], ...[34, 39, 44, 49, 54].map(x => [x - .3, -13, x + .3, -7.2]), [27.6, -13, 34.4, -9.3], [27.6, -13, 28.4, -6.2], [54.6, -13, 60.8, -10.1], [28.7, 12.2, 35.3, 13.8],
+  [-22.6, -8, -13.4, -7], [-22.6, -8, -22, -.7], [-14, -8, -13.4, -.7], [-22, -6.6, -20.3, -3.7], [-22.2, 4.6, -14.8, 5.2], [-14.4, 11, -5.6, 12.3], [8.2, 8.6, 15.8, 12.2], [-20.6, 16.5, -14.4, 17.9], [-4.8, 18.3, -3.3, 19.7], [3.3, 18.3, 4.8, 19.7],
   [8.8, -8.8, 13.2, -7.7], [-26, -14, -2.6, -13], [2.6, -14, 26, -13], [-3.2, -14, -2.6, -8.8], [2.6, -14, 3.2, -8.8], [-24, -25, -14, -17.4], [13, -23, 21, -19.4], [-26, -27, 26, -25.6], [6.9, -15.2, 9.1, -13]];
 const BLOW = SLIDE ? SLIDE.getPoints(60).filter(p => p.y < 2.2 && p.z < -1) : [];
 function free(x, z) {
-  if (Math.abs(x) > 24.5 || z > 20 || z < -26) return false;
+  // 다리를 건너면 숙소 마을 (x 28~61)
+  if (x < -24.5 || z > 20 || z < -26 || x > 61 || x > 24.5 && (z < -12.6 || z > 19.4) || x > 24.5 && x < 28 && (z < 1.1 || z > 4.3)) return false;
+  if (Math.hypot(x - 42, z - 1) < 1) return false;
   if (BLOCK.some(b => x > b[0] && x < b[2] && z > b[1] && z < b[3])) return false;
   if (Math.hypot(x, z - 4) < 1.7) return false;
   let r = Math.hypot(x - 19, z + 4); if (r > 3.95 && r < 5 && z < -2.6 || r < 4 && z < -6.6) return false;
@@ -92,9 +97,9 @@ const World = scene => {
   flat(new THREE.PlaneGeometry(51, 34.8), new THREE.MeshLambertMaterial({ map: tile }), 0, 0, 3.9);
   const land = new THREE.CircleGeometry(150, 64); flat(land, new THREE.MeshLambertMaterial({ color: '#e8f4f3' }), 0, -.12, 0);
   // 광장 테두리
-  bx('#f8fffb', 0, .05, 21.4, 51.6, .34, .5, .1); for (const s of [-1, 1]) bx('#f8fffb', s * 25.7, .05, 4, .5, .34, 35, .1);
+  bx('#f8fffb', 0, .05, 21.4, 51.6, .34, .5, .1); bx('#f8fffb', -25.7, .05, 4, .5, .34, 35, .1); bx('#f8fffb', 25.7, .05, -6.2, .5, .34, 14.4, .1); bx('#f8fffb', 25.7, .05, 13, .5, .34, 17, .1);
   // 언덕
-  bx('#eef7f7', 0, UP / 2 - .3, -28.5, 74, UP + .6, 30, .5); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) sp('#eef7f7', s * rnd(30, 44), .2, rnd(-30, -8), rnd(5, 9), rnd(1.6, 3.4), rnd(5, 8));
+  bx('#eef7f7', 0, UP / 2 - .3, -28.5, 74, UP + .6, 30, .5); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) sp('#eef7f7', s * rnd(30, 44) + (s > 0 ? 38 : 0), .2, rnd(-30, -8), rnd(5, 9), rnd(1.6, 3.4), rnd(5, 8));
   for (const s of [-1, 1]) for (let j = 0; j < 4; j++) for (let i = 0; i < 14; i++) { const x = s * (3.4 + i * 1.72 + (j % 2) * .6); if (Math.abs(x) > 26.4) continue; bx(pick(['#a08d80', '#8f8078', '#b09d8c', '#998a83']), x, .4 + j * .74, -13.36, 1.62, .68, .7, .16); }
   for (const s of [-1, 1]) { bx('#ffffff', s * 14.7, UP + .04, -13.4, 23.4, .28, 1.1, .13); for (let i = 0; i < 12; i++) { const x = s * (4 + i * 1.95); if (x > 6.6 && x < 9.6) continue; bx('#8a5635', x, UP + .55, -13.4, .16, .95, .16, .05); } if (s < 0) bx('#a56a42', -14.7, UP + .95, -13.4, 23, .14, .2, .05); else { bx('#a56a42', 17.6, UP + .95, -13.4, 16.2, .14, .2, .05); bx('#a56a42', 4.9, UP + .95, -13.4, 3.2, .14, .2, .05); } }
   for (let i = 0; i < 12; i++) bx(i % 2 ? '#d9c6ad' : '#cdb89d', 0, UP * (i + .5) / 12 - .12, -9.2 - i * .375, 5.2, .27, .52, .05);
@@ -181,8 +186,8 @@ const World = scene => {
 
   /* 나무, 등불, 산 */
   [[-24, -16, 1.2], [-13, -26, 1.4], [6, -26, 1.5], [9, -24, 1.2], [23.5, -25, 1.5], [24, -16, 1.1], [-12.4, -16, .8], [11.4, -26, 1.3], [-16, -27.5, 1.6], [3, -28, 1.7]].forEach(([x, z, s]) => pine(x, UP - .1, z, s));
-  for (let i = 0; i < 62; i++) { const a = rnd(0, 2 * PI), r = rnd(34, 62), x = Math.cos(a) * r, z = Math.sin(a) * r * .85 + 1; if (z > 25 && Math.abs(x) < 26) continue; pine(x, z < -13 && Math.abs(x) < 36 ? UP - .2 : -.1, z, rnd(1.1, 2.3)); }
-  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, z = rnd(-8, 21); rock(s * rnd(27, 31), -.1, z, rnd(.4, 1.1)); }
+  for (let i = 0; i < 62; i++) { const a = rnd(0, 2 * PI), r = rnd(34, 62), x = Math.cos(a) * r, z = Math.sin(a) * r * .85 + 1; if (z > 25 && Math.abs(x) < 26 || x > 25 && x < 66 && z > -15) continue; pine(x, z < -13 && Math.abs(x) < 36 ? UP - .2 : -.1, z, rnd(1.1, 2.3)); }
+  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, z = rnd(-8, 21); rock(s * rnd(27, 31) + (s > 0 ? 37 : 0), -.1, z, rnd(.4, 1.1)); }
   [[-3.6, -7.6], [3.4, -7.6], [-13, 1], [14, 1.2], [-7.6, 8.6], [7.3, 8.4], [-14.2, 9.6], [16.8, 14], [-4.4, 16], [4, 16], [-11.6, -17], [6, -17.6], [12, -17], [-3.4, -15.2], [2.9, -15.2], [-23.6, 15], [22.6, 17.5]].forEach(a => lantern(...a));
   const mg = new THREE.PlaneGeometry(260, 70, 90, 24), mp = mg.attributes.position, mc = [], C1 = new THREE.Color('#7fa9b8'), C2 = new THREE.Color('#ffffff');
   for (let i = 0; i < mp.count; i++) { const x = mp.getX(i), y = mp.getY(i), t = (y + 35) / 70, h = (Math.sin(x * .07) * 6 + Math.sin(x * .13 + 2) * 5 + Math.sin(x * .31) * 2 + 21) * Math.sin(Math.min(1, t * 1.25) * PI * .62) + Math.sin(x * .9 + y * .7) * 1.1 + Math.sin(x * .4 - y * .9) * 1.2; mp.setXYZ(i, x, h - 3, -52 - y * -.0 - (y + 35) * .9); const c = C1.clone().lerp(C2, clamp((h - 9 + Math.sin(x * .8) * 2.5) / 6, 0, 1)); mc.push(c.r, c.g, c.b); }
@@ -217,6 +222,56 @@ const World = scene => {
   function bake(k) { const b = B[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); const m = new THREE.Mesh(g, mats[k]); if (k === 'm' || k === 'g') m.castShadow = m.receiveShadow = true; return m; }
   for (const k in B) scene.add(bake(k));
 
+  /* 숙소 마을 */
+  for (const k in B) delete B[k];
+  const stone = canvasTex(512, 512, (g, S) => { g.fillStyle = '#c9a987'; g.fillRect(0, 0, S, S); const n = 6, s = S / n; for (let j = 0; j < n; j++) for (let i = -1; i < n; i++) { g.fillStyle = pick(['#f3dfc3', '#ecd3b2', '#f8e8d0', '#e8cba8', '#f0d9c4']); g.beginPath(); g.roundRect((i + (j % 2) * .5) * s + 3, j * s + 3, s - 6, s - 6, 14); g.fill(); if (i === -1 && j % 2) { g.beginPath(); g.roundRect((n - .5) * s + 3, j * s + 3, s - 6, s - 6, 14); g.fill(); } } });
+  stone.wrapS = stone.wrapT = THREE.RepeatWrapping; stone.repeat.set(5, 5); flat(new THREE.PlaneGeometry(34.4, 34.8), new THREE.MeshLambertMaterial({ map: stone }), 45, .0, 3.9);
+  bx('#fff6e8', 45, .05, 21.4, 35, .34, .5, .1); bx('#fff6e8', 62.4, .05, 4, .5, .34, 35, .1); bx('#fff6e8', 27.7, .05, -6.2, .5, .34, 14.4, .1); bx('#fff6e8', 27.7, .05, 13, .5, .34, 17, .1);
+  bx('#eef7f7', 62, UP / 2 - .3, -28.5, 56, UP + .6, 30, .5); for (let j = 0; j < 4; j++) for (let i = 0; i < 21; i++) bx(pick(['#a08d80', '#8f8078', '#b09d8c', '#998a83']), 27.4 + i * 1.72 + (j % 2) * .6, .4 + j * .74, -13.36, 1.62, .68, .7, .16); bx('#ffffff', 44.6, UP + .04, -13.4, 36.4, .28, 1.1, .13);
+  for (let i = 0; i < 20; i++) pine(28 + i * 1.85 + rnd(-.5, .5), UP - .1, -16.5 - (i % 3) * 3 + rnd(-.8, .8), rnd(1, 1.9)); for (let i = 0; i < 16; i++) pine(rnd(66, 80), -.1, rnd(-12, 26), rnd(1.1, 2.2));
+  // 다리
+  for (let i = 0; i < 8; i++) bx(i % 2 ? '#d59a5b' : '#c58a50', 25 + i * .5, .07, 2.7, .46, .16, 3.8, .04); for (const z of [.75, 4.65]) { bx('#d93a2b', 26.7, .95, z, 4.4, .16, .18, .06); for (const x of [24.7, 26.7, 28.7]) { bx('#d93a2b', x, .55, z, .22, 1.2, .22, .06); sp('#ffd23e', x, 1.24, z, .15, .15, .15); } }
+  // 여관: 앞벽이 없어 방 안이 보인다
+  bx('#7d5334', 44, .08, -8.8, 20.6, .36, 6.9, .08); for (let i = 0; i < 40; i++) bx(i % 2 ? '#c99461' : '#d4a06c', 34.25 + i * .5, .26, -6.1, .47, .18, 1, .03);
+  for (let r = 0; r < 4; r++) { const x = 36.5 + r * 5; for (let i = 0; i < 4; i++) bx(i % 2 ? '#e9d08c' : '#f3dfa3', x - 1.8 + i * 1.2, .27, -9.3, 1.17, .16, 5.3, .03);
+    bx(['#f8e7cf', '#e3f1e6', '#fbe1e4', '#dfeaf7'][r], x, 1.75, -11.9, 4.8, 2.9, .2, .04); for (const s of [-1, 1]) { bx('#ffe3a3', x + s * .75, 1.9, -11.76, 1.35, 1.5, .06, .02, undefined, 'e'); for (let i = 0; i < 4; i++) bx('#8a5433', x + s * .75 - .6 + i * .4, 1.9, -11.71, .06, 1.5, .05, .01); for (let i = 0; i < 4; i++) bx('#8a5433', x + s * .75, 1.2 + i * .47, -11.71, 1.4, .06, .05, .01); }
+    for (const s of [-1.15, 1.15]) { bx('#ffffff', x + s, .44, -8.75, 1.7, .22, 2.9, .1); bx(['#ff9db0', '#7fb8f0', '#ffd23e', '#8fd6a4'][r], x + s, .66, -9.75, 1, .24, .55, .11); }
+    cy('#b97b47', x, .62, -11, .42, .42, .1); cy('#8a5433', x, .48, -11, .1, .16, .25); sp('#ffb655', x, .95, -11, .2, .26, .2, undefined, 'e'); }
+  for (const x of [34, 39, 44, 49, 54]) { bx('#f6ead2', x, 1.75, -9.7, .22, 2.9, 4.5, .04); bx('#7c4b30', x, 1.75, -7.4, .34, 3, .34, .05); bx('#7c4b30', x, 1.75, -5.7, .3, 3.2, .3, .05); lamps.push([x, 2.5, -5.4, .9]); sp('#ff8a5c', x, 2.5, -5.35, .3, .38, .3, undefined, 'e'); }
+  bx('#7c4b30', 44, 3.3, -5.7, 20.6, .3, .34, .06); bx('#a56a42', 44, 3.35, -10.8, 20.8, .3, 3.4, .06);
+  bx('#f8e7cf', 44, 4.7, -11, 19.4, 2.5, 2, .06); for (let i = 0; i < 9; i++) { const x = 36 + i * 2; bx('#ffdc94', x, 4.75, -9.98, 1.3, 1.5, .08, .02, undefined, 'e'); bx('#8a5433', x, 4.75, -9.92, .07, 1.5, .07, .01); bx('#8a5433', x, 4.75, -9.92, 1.36, .07, .07, .01); }
+  bx('#7c4b30', 44, 4.35, -9.2, 20.6, .12, .14, .04); for (let i = 0; i < 30; i++) bx('#7c4b30', 34 + i * .69, 3.95, -9.2, .09, .8, .09, .02);
+  for (let i = 0; i < 26; i++) { const x = 33.2 + i * .864; add('m', cyl(.44, .44, 2.9, 10), i % 2 ? '#2f5a63' : '#386a73', [x, 6.35, -9.95], [PI / 2 - .95 + .4, 0, 0]); add('m', cache['c' + [.44, .44, 2.9, 10]], i % 2 ? '#2f5a63' : '#386a73', [x, 6.35, -12.1], [PI / 2 + .55, 0, 0]); } bx('#244850', 44, 7.35, -11, 22.6, .5, .7, .2); for (let i = 0; i < 16; i++) sp('#fff', 33.8 + i * 1.36, 7.25 - (i % 2) * .05, -10.7, .95, .3, .85); for (const s of [-1, 1]) bx('#244850', 44 + s * 11.3, 7.75, -11, .5, 1, .5, .14, [0, 0, -s * .3]);
+  for (let i = 0; i < 6; i++) for (const s of [0, .22]) bx(['#5cb8e6', '#f58aa6', '#ffd23e', '#4bab6e'][i % 4], 36.2 + i * 3 + s, .06, -4.9, .17, .12, .4, .06);
+  // 오락실
+  bx('#3b2b63', 31, .04, -8.6, 6.4, .2, 5.4, .06); for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) bx((i + j) % 2 ? '#5a429a' : '#7a5cc0', 28.6 + i * .96, .11, -10.6 + j, .92, .06, .96, .03); bx('#33245a', 31, 1.9, -11.3, 6.6, 3.8, .4, .1); bx('#33245a', 27.9, 1.6, -8.9, .35, 3.2, 5, .08); bx('#ff6fa8', 31, 3.95, -10.9, 6.9, .16, .16, .05, undefined, 'e'); bx('#5fe0ff', 31, 3.7, -10.9, 6.9, .1, .1, .04, undefined, 'e');
+  [['#ff5f7e', '#8ef0ff'], ['#36b6c9', '#ffe58a'], ['#ffb02e', '#a8ff9e']].forEach(([a, b], i) => { const x = 29.2 + i * 1.5; bx(a, x, .75, -10.1, 1.15, 1.3, 1.2, .1); bx(a, x, 2, -10.5, 1.15, 1.5, .6, .1); bx('#1c1633', x, 1.95, -10.17, .92, .85, .06, .05); bx(b, x, 1.95, -10.13, .78, .7, .05, .04, undefined, 'e'); for (let k = 0; k < 5; k++) bx('#1c1633', x - .28 + k * .14, 1.7 + (k * 7 % 4) * .15, -10.09, .1, .1, .04, .02); bx('#fff', x, 1.43, -9.75, 1.05, .08, .5, .03, [.2, 0, 0]); cy('#33245a', x - .25, 1.58, -9.75, .03, .03, .25, undefined, 'm', 6); sp('#d93a2b', x - .25, 1.73, -9.75, .08); for (const s of [.1, .3]) cy('#ffd23e', x + s, 1.5, -9.75, .06, .06, .06); });
+  bx('#ff8fae', 33.6, .55, -10.1, 1.2, 1.1, 1.3, .1); bx('#ff8fae', 33.6, 2.55, -10.1, 1.25, .3, 1.35, .1); bx('#dff6ff', 33.6, 1.7, -10.1, 1.1, 1.4, 1.2, .04, undefined, 'ice'); for (let i = 0; i < 9; i++) sp(pick(['#ffd02e', '#ff9db0', '#8fd6a4', '#7fb8f0']), 33.6 + rnd(-.38, .38), 1.25 + rnd(0, .25), -10.1 + rnd(-.4, .4), .18);
+  // 노래방 무대
+  cy('#6b3f8f', 57.6, .2, -8.6, 3, 3.15, .4, undefined, 'm', 40); cy('#f5a9d0', 57.6, .42, -8.6, 2.8, 2.8, .06, undefined, 'm', 40); for (let i = 0; i < 20; i++) { const a = i / 20 * 2 * PI; sp(i % 2 ? '#ffe58a' : '#8ef0ff', 57.6 + Math.cos(a) * 3.08, .28, -8.6 + Math.sin(a) * 3.08, .1, .1, .1, undefined, 'e'); }
+  bx('#4a2b6b', 57.6, 2.3, -11.2, 5.6, 4.2, .3, .1); for (let i = 0; i < 9; i++) bx(i % 2 ? '#c2477a' : '#d95c90', 55.1 + i * .62, 2.3, -11, .6, 4, .16, .08); for (const s of [-1, 1]) { bx('#2b2338', 57.6 + s * 2.4, 1.2, -9.9, .9, 1.7, .8, .08); cy('#8a7fa0', 57.6 + s * 2.4, .95, -9.48, .3, .3, .06, [PI / 2, 0, 0]); cy('#8a7fa0', 57.6 + s * 2.4, 1.6, -9.48, .18, .18, .06, [PI / 2, 0, 0]); }
+  cy('#3a3346', 57.6, 1.05, -6.9, .03, .03, 1.2, undefined, 'm', 8); cy('#3a3346', 57.6, .48, -6.9, .22, .25, .06); sp('#e8e4f0', 57.6, 1.72, -6.95, .11, .14, .11);
+  // 모닥불
+  cy('#b59a80', 42, .04, 1, 1.35, 1.45, .12, undefined, 'm', 24); for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; rock(42 + Math.cos(a) * 1.05, .02, 1 + Math.sin(a) * 1.05, .26, 0); } for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI; cy('#7a4a2f', 42 + Math.cos(a) * .3, .42, 1 + Math.sin(a) * .3, .1, .12, 1.1, [Math.sin(a) * .75, 0, -Math.cos(a) * .75], 'm', 8); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI + .5, x = 42 + Math.cos(a) * 3.5, z = 1 + Math.sin(a) * 3.1; add('m', cyl(.32, .32, 1.6, 12), '#8f5b38', [x, .26, z], [PI / 2, 0, -Math.atan2(z - 1, x - 42)]); }
+  // 족욕탕
+  bx('#8a5433', 32, .2, 13, 6.7, .42, 1.9, .08); bx('#37a3a0', 32, .405, 13, 6.2, .02, 1.4, .01); for (const s of [-1, 1]) { bx('#d59a5b', 32, .36, 13 + s * 1.45, 6.6, .2, .85, .06); for (const x of [-2.9, 0, 2.9]) bx('#8a5433', 32 + x, .14, 13 + s * 1.45, .2, .28, .6, .04); } for (const x of [28.4, 35.6]) { cy('#8a5433', x, 1.7, 11, .08, .1, 3.4, undefined, 'm', 8); } bx('#8a5433', 32, 3.35, 11, 7.6, .14, .14, .04); for (let i = 0; i < 9; i++) bx(i % 2 ? '#ffffff' : '#ff9db0', 28.7 + i * .826, 3.4, 11.55, .81, .07, 1.5, .03, [.28, 0, 0]);
+  cy('#6fa24f', 28.9, .85, 13, .12, .12, 1.3, [0, 0, -1], 'm', 10);
+  // 파도풀
+  const wp = POOLS[3]; bx('#1f7fc4', wp.x, .06, wp.z, 17, .1, 9.8, .04); for (const s of [-1, 1]) { for (let i = 0; i < 22; i++) bx(i % 2 ? '#ffffff' : '#ffd23e', wp.x - 8.92 + i * .85, RIM / 2, wp.z + s * 5.15, .82, RIM, .72, .13); for (let i = 0; i < 11; i++) bx(i % 2 ? '#ffd23e' : '#ffffff', wp.x + s * 8.78, RIM / 2, wp.z - 4.4 + i * .88, .72, RIM, .85, .13); }
+  bx('#2f8fd8', 59.7, 1.3, 11, 1.2, 2.6, 7, .2); for (let i = 0; i < 5; i++) { cy('#123c66', 59.05, 1.3, 8.4 + i * 1.3, .42, .42, .12, [0, 0, PI / 2]); add('m', tor(.45, .08), '#fff', [59, 1.3, 8.4 + i * 1.3], [0, PI / 2, 0]); }
+  for (const [x, z] of [[51, 4.6]]) { cy('#fff', x, 1.4, z, .06, .06, 2.8, undefined, 'm', 8); add('m', cache.par, '#5cb8e6', [x, 2.95, z], undefined, [.95, 1, .95]); add('m', cache.par2, '#fff', [x, 3.15, z], undefined, [.95, 1, .95]); }
+  for (const [x, z, c] of [[39.2, 8.6, '#ff8fae'], [39.4, 12.4, '#ffd23e'], [39, 15.4, '#5cc7c0']]) { add('m', tor(.5, .2), c, [x, .22, z], [PI / 2, 0, 0]); for (let i = 0; i < 4; i++) sp('#fff', x + Math.cos(i * 1.57) * .5, .3, z + Math.sin(i * 1.57) * .5, .15, .13, .15); }
+  for (const s of [-1, 1]) bx('#e7eef0', 47 + s * .5, 1.1, 4.9, .1, 2.2, .1, .03); bx('#d93a2b', 47, 1.7, 4.8, 1.2, .12, .8, .04); bx('#d93a2b', 47, 2.2, 4.45, 1.2, .9, .1, .04);
+  [[29, 5.6], [29.2, .2], [37, 5.4], [33.7, -4.6], [54.2, -4.6], [38, 17.8], [60.3, 4.6], [29.5, 17.8], [51.5, 17.8], [60.2, 18]].forEach(a => lantern(...a));
+  for (const k in B) scene.add(bake(k));
+  board('숙소 마을', 24, 1.9, .5, 2.4, .75, '#2f5a63'); board('목욕 마당', 31.8, 1.9, .5, 2.4, .75, '#d93a2b'); for (const x of [24, 31.8]) { const m = new THREE.Mesh(cyl(.07, .07, 1.5, 8), new THREE.MeshLambertMaterial({ color: '#6b3f2a' })); m.position.set(x, .75, .45); scene.add(m); }
+  board('둥둥여관', 44, 3.95, -5.6, 4.2, 1.1, '#2f5a63', '#ffe9b0'); board('오락실', 31, 3.1, -10.95, 2.6, .8, '#5a2fa0', '#8ef0ff'); board('노래방', 57.6, 4.75, -11, 2.8, .9, '#c2477a', '#fff'); board('족욕탕', 32, 3.95, 11, 2.2, .7, '#e0708b'); board('파도풀', 54.4, 2.1, 5.2, 2.4, .8, '#2573b8'); { const m = new THREE.Mesh(cyl(.07, .07, 1.8, 8), new THREE.MeshLambertMaterial({ color: '#6b3f2a' })); m.position.set(54.4, .9, 5.1); scene.add(m); }
+  const extraWater = (w, d, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 8, 4), waterMat({ a: '#7fe0cf', b: '#2f9c98', box: 1 })); m.rotation.x = -PI / 2; m.scale.set(w / 2, d / 2, 1); m.position.set(x, y, z); m.renderOrder = 2; scene.add(m); }; extraWater(6.2, 1.4, 32, .5, 13);
+  const quilts = []; for (let r = 0; r < 4; r++) for (const s of [-1.15, 1.15]) { const m = new THREE.Mesh(memo('quilt', () => new THREE.SphereGeometry(1, 24, 10, 0, 2 * PI, 0, PI / 2)), new THREE.MeshLambertMaterial({ color: ['#ff9db0', '#7fb8f0', '#ffd23e', '#8fd6a4'][r] })); m.position.set(36.5 + r * 5 + s, .5, -8.45); m.scale.set(.86, .2, .98); m.castShadow = m.receiveShadow = true; scene.add(m); quilts.push(m); }
+  const flame = new THREE.Group(); for (const [x, s, w, c] of [[-.2, .8, .3, '#ff7b2b'], [.2, .9, .3, '#ff9238'], [0, 1.2, .34, '#ffc34d'], [0, .7, .2, '#fff0a8']]) { const m = new THREE.Mesh(memo('fl', () => new THREE.SphereGeometry(1, 12, 10)), new THREE.MeshBasicMaterial({ color: c })); m.position.set(x, s * .8, w * .4); m.scale.set(w, s * .75, w); flame.add(m); } flame.position.set(42, .25, 1); scene.add(flame);
+  const disco = new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 1), new THREE.MeshPhongMaterial({ color: '#e8e4ff', flatShading: true, shininess: 120, specular: '#ffffff', emissive: '#7a5cc0', emissiveIntensity: .35 })); disco.position.set(57.6, 4.1, -9.4); scene.add(disco);
+
   /* 간판 */
   board('사우나', -18, 3.45, -7.1); board('냉탕', -20.9, 2.75, 5.2, 1.7, .7, '#2573b8'); board('찜질방', 19, 5.15, -3.2, 2.6, .85, '#a3471f'); board('얼음방', 17.6, 2.5, 9.4, 2.2, .8, '#3a8fc4'); board('매점', 12, 3.7, 10.9, 2.4, .9); board('씻는 곳', -10, 2.75, 12, 2.6, .8, '#e0708b'); board('노천탕', -2.5, UP + 1.5, -15.4, 2.6, .85, '#2f6f68'); board('외기욕', -6.2, 1.25, -2.2, 1.7, .62, '#2f6f68'); board('물미끄럼틀', 10.6, UP + 1.6, -15.2, 2.7, .8, '#ff7a4a'); board('대야 관람차', 21.6, UP + 1.5, -17.5, 2.9, .8, '#c2477a');
   board('온탕', 5.6, 1.35, 10, 1.8, .75); for (const [x, y, z] of [[-2.5, UP, -15.5], [-6.2, 0, -2.3], [10.6, UP, -15.3], [21.6, UP, -17.6], [5.6, 0, 9.9]]) { const m = new THREE.Mesh(cyl(.07, .07, 1.5, 8), new THREE.MeshLambertMaterial({ color: '#6b3f2a' })); m.position.set(x, y + .7, z); scene.add(m); }
@@ -227,14 +282,14 @@ const World = scene => {
   const noren = [...'둥둥랜드'].map((c, i) => { const t = canvasTex(256, 256, (g, W) => { g.fillStyle = '#d93a2b'; g.fillRect(0, 0, W, W); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '176px Jua,sans-serif'; g.fillText(c, W / 2, W * .54); }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.6, 6, 6), new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, transparent: true })); m.position.set(-2.72 + i * 1.82, 2.86, 19.1); scene.add(m); return m; });
 
   /* 줄전구 */
-  const bulbs = []; for (const [a, b] of [[[-7.6, 3.6, 8.6], [7.3, 3.6, 8.4]], [[-7.6, 3.6, 8.6], [-3.6, 3.8, -7.6]], [[7.3, 3.6, 8.4], [14, 3.6, 1.2]], [[-4.4, 3.4, 16], [-7.6, 3.6, 8.6]], [[4, 3.4, 16], [7.3, 3.6, 8.4]]]) { const A = V(...a), Z = V(...b), pts = []; for (let i = 0; i <= 14; i++) { const p = A.clone().lerp(Z, i / 14); p.y -= Math.sin(i / 14 * PI) * .9; pts.push(p); if (i && i < 14) bulbs.push(p); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#4a3a35' }))); for (const p of [A, Z]) { const m = new THREE.Mesh(cyl(.05, .06, p.y, 8), new THREE.MeshLambertMaterial({ color: '#5b3a2a' })); m.position.set(p.x, p.y / 2, p.z); scene.add(m); } }
+  const bulbs = []; for (const [a, b] of [[[29.2, 3.6, .2], [33.7, 3.8, -4.6]], [[54.2, 3.8, -4.6], [60.3, 3.6, 4.6]], [[29, 3.6, 5.6], [37, 3.8, 5.4]], [[29.2, 3.6, .2], [29, 3.6, 5.6]], [[-7.6, 3.6, 8.6], [7.3, 3.6, 8.4]], [[-7.6, 3.6, 8.6], [-3.6, 3.8, -7.6]], [[7.3, 3.6, 8.4], [14, 3.6, 1.2]], [[-4.4, 3.4, 16], [-7.6, 3.6, 8.6]], [[4, 3.4, 16], [7.3, 3.6, 8.4]]]) { const A = V(...a), Z = V(...b), pts = []; for (let i = 0; i <= 14; i++) { const p = A.clone().lerp(Z, i / 14); p.y -= Math.sin(i / 14 * PI) * .9; pts.push(p); if (i && i < 14) bulbs.push(p); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#4a3a35' }))); for (const p of [A, Z]) { const m = new THREE.Mesh(cyl(.05, .06, p.y, 8), new THREE.MeshLambertMaterial({ color: '#5b3a2a' })); m.position.set(p.x, p.y / 2, p.z); scene.add(m); } }
   const bm = new THREE.InstancedMesh(new THREE.SphereGeometry(.1, 8, 6), new THREE.MeshBasicMaterial(), bulbs.length); bulbs.forEach((p, i) => { bm.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y - .1, p.z)); bm.setColorAt(i, new THREE.Color(['#ffe08a', '#ff9db0', '#9be8dc', '#ffc27a'][i % 4])); }); scene.add(bm);
 
   /* 모래시계 */
   const hg = new THREE.Group(), hm = c => new THREE.MeshLambertMaterial({ color: c }), sand = [0, 1].map(i => { const m = new THREE.Mesh(new THREE.ConeGeometry(.32, .5, 18), hm('#e8553f')); m.geometry.translate(0, i ? .25 : -.25, 0); if (!i) m.geometry.rotateX(0); hg.add(m); return m; });
   sand[0].rotation.x = 0; for (const s of [-1, 1]) { const p = new THREE.Mesh(cyl(.45, .45, .1, 20), hm('#8f5732')); p.position.y = s * .68; hg.add(p); const g = new THREE.Mesh(new THREE.ConeGeometry(.4, .64, 18, 1, true), new THREE.MeshPhongMaterial({ color: '#dff6f4', transparent: true, opacity: .35, shininess: 100 })); g.position.y = s * .32; g.rotation.x = s > 0 ? PI : 0; hg.add(g); } hg.position.set(-19.8, 2.5, -7.05); scene.add(hg);
 
-  return { mats, lamps, bulbs, board, setChalk, noren, wheel, cabins, hg, sand, canvasTex };
+  return { quilts, flame, disco, mats, lamps, bulbs, board, setChalk, noren, wheel, cabins, hg, sand, canvasTex };
 };
 
 /* ---------- 물 ---------- */
@@ -242,16 +297,16 @@ const uNight = { value: 0 }, uT = { value: 0 }, uAmb = { value: window.THREE && 
 let ripI = 0; const ripple = (x, z, a = 1) => { uRip.value[ripI++ % 12].set(x, z, uT.value, a); };
 function waterMat(p) {
   return new THREE.ShaderMaterial({
-    transparent: true, uniforms: { uT, uAmb, uSky, uRip, uA: { value: new THREE.Color(p.a) }, uB: { value: new THREE.Color(p.b) }, uBox: { value: p.box ? 1 : 0 }, uGlow: { value: 0 }, uMilk: { value: 0 } },
-    vertexShader: `varying vec3 w;varying vec2 u;uniform float uT;void main(){u=uv*2.-1.;vec4 p=modelMatrix*vec4(position,1.);p.y+=.02*sin(p.x*1.7+uT*1.6)+.02*sin(p.z*2.1-uT*1.3);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader: `varying vec3 w;varying vec2 u;uniform float uT,uBox,uGlow,uMilk;uniform vec3 uA,uB,uAmb,uSky;uniform vec4 uRip[12];
+    transparent: true, uniforms: { uT, uAmb, uSky, uRip, uA: { value: new THREE.Color(p.a) }, uB: { value: new THREE.Color(p.b) }, uBox: { value: p.box ? 1 : 0 }, uGlow: { value: 0 }, uMilk: { value: 0 }, uWave: { value: 0 } },
+    vertexShader: `varying vec3 w;varying vec2 u;varying float cr;uniform float uT,uWave;void main(){u=uv*2.-1.;vec4 p=modelMatrix*vec4(position,1.);p.y+=.02*sin(p.x*1.7+uT*1.6)+.02*sin(p.z*2.1-uT*1.3);cr=sin(p.x*.75+uT*2.6)*.7+sin(p.x*1.3+uT*3.7+p.z*.3)*.3;p.y+=uWave*.3*cr;cr*=uWave;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader: `varying vec3 w;varying vec2 u;varying float cr;uniform float uT,uBox,uGlow,uMilk;uniform vec3 uA,uB,uAmb,uSky;uniform vec4 uRip[12];
     float ca(vec2 p){vec2 i=p;float c=1.;for(int n=0;n<4;n++){float t=uT*.55*(1.-3.2/float(n+1));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/.006),p.y/(cos(i.y+t)/.006)));}c/=4.;c=1.17-pow(max(c,0.),1.4);return min(pow(abs(c),8.),1.);}
     void main(){vec2 q=w.xz;vec2 g=vec2(cos(q.x*2.3+uT*1.4+sin(q.y*1.3))*.05+cos(q.x*5.1-uT*2.)*.025,cos(q.y*2.7-uT*1.2+sin(q.x*1.1))*.05+cos(q.y*4.6+uT*1.7)*.025);float rg=0.;
     for(int i=0;i<12;i++){float t=uT-uRip[i].z;if(t<2.6&&t>=0.){vec2 d=q-uRip[i].xy;float l=length(d)+.001,r=t*2.1,e=exp(-pow((l-r)*3.2,2.))*(1.-t/2.6)*uRip[i].w;g+=d/l*sin((l-r)*9.)*e*.5;rg+=e;}}
     vec3 n=normalize(vec3(-g.x,1.,-g.y)),v=normalize(cameraPosition-w);float ed=mix(length(u),max(abs(u.x),abs(u.y)),uBox);
     float f=pow(clamp(1.-dot(n,v),0.,1.),3.);vec3 c=mix(uB,uA,smoothstep(.15,1.,ed)*.75+g.x*1.5+.12);float k=ca(q*1.25+g*2.);c+=k*.22*(1.-uMilk)*uA;c*=mix(uAmb,vec3(1.),uGlow);
     c=mix(c,uSky,clamp(f*.6,0.,.45)*(1.-uMilk*.8));vec3 h=normalize(normalize(vec3(-.45,.75,.35))+v);c+=pow(max(dot(n,h),0.),170.)*1.3*uAmb;
-    float fo=smoothstep(.93,.985,ed+.018*sin(atan(u.y,u.x)*22.+uT*1.5)+g.y*.2);c=mix(c,uAmb,fo*.6+clamp(rg*.4,0.,.45));
+    float fo=smoothstep(.93,.985,ed+.018*sin(atan(u.y,u.x)*22.+uT*1.5)+g.y*.2);c=mix(c,uAmb,clamp(fo*.6+clamp(rg*.4,0.,.45)+smoothstep(.35,1.,cr)*.55,0.,.9));
     gl_FragColor=vec4(c,mix(.8,.97,uMilk)+fo*.1);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
