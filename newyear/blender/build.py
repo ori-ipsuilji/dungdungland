@@ -160,6 +160,86 @@ for i in range(22): a = i * 2.4; r = .82 * math.sqrt(i / 22); cyl(.13, .13, .06,
 for i in range(7): a = i * 1.9 + .4; box(.22, .07, .04, ['#3aa35a', '#ffc93c', '#2b2b2b'][i % 3], (.5 * math.cos(a), .5 * math.sin(a), 1.2), (0, 0, a), bev=.01)
 finish('pot')
 
+# ========== 목욕 마당 ==========
+WOOD, WOOD2, ROCK = '#c98f5a', '#a86d3f', '#8d8a96'
+# 열린 사우나 오두막: 앞(-y)이 트여 있다. 안쪽 9 x 6
+box(9.6, 6.6, .3, '#b98252', (0, 0, .15), cut=5)
+for i in range(11): box(9.4, .22, .4, [WOOD, WOOD2][i % 2], (0, 3.1, .5 + i * .4), bev=.06)
+for sx in (-1, 1):
+    for i in range(11): box(.22, 6.2, .4, [WOOD, WOOD2][i % 2], (sx * 4.7, 0, .5 + i * .4), bev=.06)
+    box(.34, .34, 4.5, '#8a5631', (sx * 4.7, -3.1, 2.5))
+box(6.4, 1.1, .34, '#dba56c', (-1.3, 1.0, .47), cut=3); box(6.4, 1.1, .68, '#e6b57e', (-1.3, 2.3, .64), cut=3)
+for i in range(4): box(6.4, .04, .02, '#8a5631', (-1.3, .6 + i * .27, .65), bev=0); box(6.4, .04, .02, '#8a5631', (-1.3, 1.9 + i * .27, .99), bev=0)
+cyl(.8, .8, 1.1, '#34343f', (3.4, 1.9, .85), n=16); cyl(.62, .62, .1, '#ff7a30', (3.4, 1.9, 1.4), n=16)
+for i in range(20): a = i * 2.4; r = .7 * math.sqrt(i / 20); ball(.2, ['#6a6670', '#7d7884', '#55525c'][i % 3], (3.4 + r * math.cos(a), 1.9 + r * math.sin(a), 1.5), (1, .9, .7), 1)
+cyl(.16, .16, 4.4, '#34343f', (3.4, 2.5, 3.4), n=12)
+for x in (-3.4, .6): box(.7, .06, .5, '#fff3d6', (x, 2.97, 3.1)); 
+cyl(.3, .24, .42, WOOD, (2.1, .5, .5), n=16); cyl(.27, .27, .04, '#7fd0ee', (2.1, .5, .66), n=16)
+for sy in (-1, 1):
+    a = .5 * sy; box(10.8, 4.2, .2, '#8a5631', (0, sy * 1.75, 5.45), (-a, 0, 0), cut=4); box(10.9, 4.0, .28, SNOW, (0, sy * 1.7, 5.66), (-a, 0, 0), bev=.13)
+finish('hut', .6)
+# 노천탕 돌 (가로 반지름 8, 세로 5)
+for i in range(42):
+    a = i / 42 * 2 * math.pi; k = random.uniform(.55, .85); r = 1 + (i % 2) * .05
+    ball(k, [ROCK, '#7b7886', '#a3a0ab'][i % 3], (8.3 * r * math.cos(a), 5.3 * r * math.sin(a), .12), (1.1, .9, .62), 2, (0, 0, a))
+    if i % 3 == 0: ball(k * .8, SNOW, (8.4 * r * math.cos(a), 5.4 * r * math.sin(a), .34), (1.1, .9, .4), 2)
+for x, y, k in ((-6.5, 5.6, 1.5), (-4.6, 6.3, 1.1), (6.7, 5.4, 1.7)): ball(k, '#7b7886', (x, y, .5), (1.1, .8, 1), 2); ball(k * .8, SNOW, (x, y, .5 + k * .5), (1.1, .8, .55), 2)
+finish('rocks', .5)
+# 카피바라: 유자를 머리에 얹고 탕에 앉는다. 앞 = -y
+CB = '#a8744a'; ball(.95, CB, (0, .35, .45), (.92, 1.25, .8), 3); ball(.62, '#b38055', (0, -.72, 1.0), (.82, 1.05, .8), 3); ball(.4, '#8d5c3a', (0, -1.22, .92), (.95, .6, .85), 3)
+for s in (-1, 1): ball(.15, '#7d5033', (s * .36, -.42, 1.45), (.8, .6, 1)); ball(.065, '#221511', (s * .36, -1.08, 1.17), (1, .8, 1)); ball(.045, '#3a2218', (s * .11, -1.44, 1.03), n=1); ball(.1, '#f0957a', (s * .42, -1.06, .97), (1, .6, .7))
+tube([(-.13, -1.43, .8), (0, -1.46, .76), (.13, -1.43, .8)], .022, '#3a2218', 6)
+ball(.24, '#ffb52e', (0, -.6, 1.62)); cyl(.03, .03, .08, '#4a7a35', (0, -.6, 1.87), n=6); ball(.09, '#5d9a45', (.09, -.6, 1.88), (1.3, .6, .3), 1); finish('capy', .4)
+ball(.2, '#ffc23c', (0, 0, 0), (1, 1, .92)); cyl(.03, .02, .05, '#4a7a35', (0, 0, .19), n=6); finish('yuzu', .3)
+# 냉탕: 안쪽 6 x 4.4
+for i in range(12):
+    for y in (-2.45, 2.45): box(.5, .5, .36, ['#ffffff', '#5fb4e8'][i % 2], (-2.95 + i * .536, y, .18), bev=.03)
+for i in range(8):
+    for x in (-3.25, 3.25): box(.5, .5, .36, ['#5fb4e8', '#ffffff'][i % 2], (x, -1.9 + i * .543, .18), bev=.03)
+box(6.2, 4.6, .06, '#2f7fc4', (0, 0, .03), bev=0)
+for x in (-1.6, 1.6): cyl(.1, .1, 1.5, '#dfe5ea', (x, 2.6, .9), n=10)
+box(5, .5, .24, '#dfe5ea', (0, 2.6, 1.7)); 
+for i in range(9): ball(.32, SNOW, (-2.2 + i * .55, 2.6, 1.86), (1, .9, .5)); 
+finish('cold', .5)
+# 외기욕 의자, 앞 = -y
+for i in range(5): box(.2, 1.5, .07, WOOD, (-.48 + i * .24, 0, .36), (.12, 0, 0), .02); box(.2, 1.5, .07, WOOD, (-.48 + i * .24, 1.05, .82), (.95, 0, 0), .02)
+for s in (-1, 1): box(.12, 1.5, .08, WOOD2, (s * .68, .1, .78)); box(.1, .1, .8, WOOD2, (s * .68, -.55, .4)); box(.1, .1, .8, WOOD2, (s * .68, .75, .4))
+finish('chair', .5)
+# 목욕탕 굴뚝과 들어가는 문
+cyl(1.15, .8, 13, '#c8644e', (0, 0, 6.5), n=24, cuts=9); 
+for z in (9.8, 11.2, 12.7): r = 1.15 - .35 * z / 13; cyl(r + .07, r + .05, .5, '#fff6ea', (0, 0, z), n=24)
+cyl(.68, .68, .1, '#2a2326', (0, 0, 13.0), n=24); cyl(1.6, 1.4, .5, STN, (0, 0, .25), n=24); finish('chimney', .4)
+for s in (-1, 1): cyl(.27, .25, 3.9, '#8a5631', (s * 3.1, 0, 1.95), cuts=4); cyl(.42, .36, .4, STN, (s * 3.1, 0, .2)); box(.5, 1.5, .24, GRN, (s * 3.1, 0, 3.95)); box(.36, 1.1, .2, BLU, (s * 3.1, 0, 4.15))
+box(7.2, .4, .4, GRN, (0, 0, 3.75), cut=3); box(7.4, .3, .16, '#e4694a', (0, 0, 4.05), bev=.03)
+for i in range(9): ball(.11, ['#f0c14b', '#f4efe2'][i % 2], (-2.4 + i * .6, -.21, 3.75), (1, .4, 1), 1); ball(.11, ['#f0c14b', '#f4efe2'][i % 2], (-2.4 + i * .6, .21, 3.75), (1, .4, 1), 1)
+def gz(x, y): return 4.35 + 1.15 * (1 - abs(y) / 1.7) ** 1.35 + .5 * (abs(x) / 4.6) ** 3
+bm = bmesh.new(); GV = [[bm.verts.new((-4.6 + 9.2 * i / 72, -1.7 + 3.4 * j / 16, gz(-4.6 + 9.2 * i / 72, -1.7 + 3.4 * j / 16) + .1 * abs(math.sin((i / 72 * 9.2) * math.pi / .5)))) for j in range(17)] for i in range(73)]
+for i in range(72):
+    for j in range(16): bm.faces.new((GV[i][j], GV[i+1][j], GV[i+1][j+1], GV[i][j+1]))
+add(bm, lambda c, n: SNOW if abs(c.y) < .62 + .22 * math.sin(c.x * 2.1) else '#414c5e', smooth=True)
+bm = bmesh.new(); GV = [[bm.verts.new((-4.6 + 9.2 * i / 24, -1.7 + 3.4 * j / 8, gz(-4.6 + 9.2 * i / 24, -1.7 + 3.4 * j / 8) - .1)) for j in range(9)] for i in range(25)]
+for i in range(24):
+    for j in range(8): bm.faces.new((GV[i][j], GV[i][j+1], GV[i+1][j+1], GV[i+1][j]))
+add(bm, '#2f7a62', smooth=True)
+tube([(-4.7 + 9.4 * i / 16, 0, gz(-4.7 + 9.4 * i / 16 if abs(-4.7 + 9.4 * i / 16) < 4.6 else 4.6, 0) + .14) for i in range(17)], .16, '#e9e4d6', 8)
+finish('gate', .5)
+# 윷, 말, 줄다리기 줄. 윷은 길이 방향 x, 납작한 면이 +z
+def stick(mark):
+    bm = bmesh.new(); n = 10; A = [[bm.verts.new((x, .19 * math.cos(math.pi + math.pi * i / n) * k, .19 * math.sin(math.pi + math.pi * i / n) * k)) for i in range(n + 1)] for x, k in ((-.85, .7), (-.7, 1), (.7, 1), (.85, .7))]
+    for a, b in zip(A, A[1:]):
+        for i in range(n + 1): j = (i + 1) % (n + 1); bm.faces.new((a[i], b[i], b[j], a[j]))
+    bm.faces.new(A[0]); bm.faces.new(A[-1][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    add(bm, lambda c, nn: '#f7dfb2' if nn.z > .8 else '#7d4a2a')
+    if mark: box(.3, .06, .02, '#dd3b2a', (0, 0, .005), (0, 0, .78), 0); box(.3, .06, .02, '#dd3b2a', (0, 0, .005), (0, 0, -.78), 0)
+    else:
+        for x in (-.4, 0, .4): box(.05, .22, .02, '#7d4a2a', (x, 0, .003), (0, 0, .5), 0)
+stick(False); finish('yut', .2); stick(True); finish('yutx', .2)
+ball(.27, '#ffffff', (0, .02, .25), (1, 1.15, .85), 2); ball(.19, '#ffffff', (0, -.13, .56), n=2); ball(.07, '#ffae3c', (0, -.33, .53), (1.2, 1, .5), 1)
+for s in (-1, 1): ball(.028, '#20140f', (s * .08, -.29, .61), n=1)
+finish('mal', .3)
+for i in range(60): ball(.17, ['#e8d3a4', '#d5ba85'][i % 2], (-8.85 + i * .3, 0, 0), (1.15, .8, .8), 1, (0, .5, 0))
+box(.1, .06, .9, '#dd3b2a', (0, -.1, -.35), bev=.02); ball(.26, '#dd3b2a', (0, 0, 0)); finish('rope', .3)
+
 blob = b''; man = {}
 for k, arrs in assets.items():
     e = {'v': len(arrs[0]), 'i': len(arrs[3])}
