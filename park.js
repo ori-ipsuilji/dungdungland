@@ -18,7 +18,7 @@ const Z = [
   { id: 'slide', n: '물미끄럼틀', d: '언덕에서 온탕까지 한 번에. 꽉 잡아요!', x: 8, z: -18.6, hit: (x, z) => Math.hypot(x - 8, z + 18.6) < 1.9, seats: [[7.4, -18.5, 0], [8.7, -19, 0], [8, -19.8, 0]], a: [['미끄럼 타기', 'slide'], ['만세 하고 타기', 'slide2']] },
   { id: 'wheel', n: '대야 관람차', d: '대야에 앉아서 둥둥랜드 한 바퀴.', x: 17, z: -17.3, hit: (x, z) => Math.abs(x - 17) < 2.6 && Math.abs(z + 17.3) < 1.6, seats: [[16, -17.2, PI], [17.4, -16.9, PI], [18.4, -17.4, PI]], a: [['관람차 타기', 'ride']] },
   // 숙소 마을
-  { id: 'inn', n: '둥둥여관', d: '뜨끈한 온돌방이에요. 이불 한 자리 골라 눕기!', x: 44, z: -8, hit: (x, z) => Math.abs(x - 44) < 10.2 && z < -5.4 && z > -12, seats: [36.5, 41.5, 46.5, 51.5].flatMap(x => [[x - 1.15, -8.1, 0], [x + 1.15, -8.1, 0]]), pose: 'sit', a: [['이불 덮고 자기', 'nap'], ['베개 던지기', 'pillow'], ['잠옷 모자', 'cap'], ['야식 시키기', 'yasik']], heat: 3, rest: 1 },
+  { max: 78, id: 'inn', n: '둥둥여관', d: '뜨끈한 온돌방이에요. 이불 한 자리 골라 눕기!', x: 44, z: -8, hit: (x, z) => Math.abs(x - 44) < 10.2 && z < -5.4 && z > -12, seats: [36.5, 41.5, 46.5, 51.5].flatMap(x => [[x - 1.15, -8.1, 0], [x + 1.15, -8.1, 0]]), pose: 'sit', a: [['이불 덮고 자기', 'nap'], ['베개 던지기', 'pillow'], ['잠옷 모자', 'cap'], ['야식 시키기', 'yasik']], heat: 3, rest: 1 },
   { id: 'wave', n: '파도풀', d: '튜브 하나 끼고 둥실. 파도는 누가 불러야 와요!', x: 49, z: 11, wet: 1, seats: [[44, 9, .4], [47, 8.4, .2], [50, 9, 0], [53, 8.6, -.3], [45.4, 12.6, .6], [48.6, 13, .1], [51.8, 12.4, -.4], [54.6, 11.4, -.8]], a: [['파도 부르기', 'surf'], ['튜브 끼기', 'tube'], ['물 끼얹기', 'splash'], ['잠수하기', 'dive'], ['둥둥 떠다니기', 'drift']], heat: -2 },
   { id: 'foot', n: '족욕탕', d: '나란히 앉아서 발만 담그는 곳. 수다 떨기 좋아요.', x: 32, z: 13, hit: (x, z) => Math.abs(x - 32) < 3.6 && Math.abs(z - 13) < 2.4, seats: [...[29.8, 31.3, 32.8, 34.3].map(x => [x, 11.7, 0]), ...[30.5, 32, 33.5].map(x => [x, 14.3, PI])], pose: 'sit', a: [['발 첨벙첨벙', 'foot'], ['"어허~"', 'aah'], ['식혜 한 잔', 'tea'], ['멍때리기', 'zen']], heat: 4, rest: 1 },
   { id: 'fire', n: '모닥불', d: '둘러앉아 고구마 굽는 자리. 불만 봐도 시간이 가요.', x: 42, z: 1, hit: (x, z) => Math.hypot((x - 42) / 4.2, (z - 1) / 3.8) < 1, seats: Array.from({ length: 6 }, (_, i) => { const a = i / 6 * 2 * PI + .5, x = Math.cos(a) * 2.7, z = Math.sin(a) * 2.4; return [42 + x, 1 + z, Math.atan2(-x, -z)]; }), pose: 'sit', a: [['고구마 굽기', 'potato'], ['마시멜로 굽기', 'mallow'], ['무서운 이야기', 'ghost'], ['불멍', 'zen']], heat: 5, rest: 1 },
@@ -98,7 +98,7 @@ grid.forEach((g, k) => { if (g === 1) grid[k] = 1; });
 
 /* ---------- 오리 ---------- */
 const ducks = []; let me;
-function mk(n, col, x, z, kind) { const m = kit(kind); scene.add(m.root, m.sd); m.towel(col); const o = { n, m, x, z, y: surf(x, z), yaw: 0, path: [], ph: rnd(0, 6), sq: 0, sv: 0, warm: 35, wait: rnd(3, 16), P: {}, until: 0, look: 0, tag: el('div', 'tag', n), bub: el('div', 'bub') }; for (const k of ['y', 'px', 'rz', 'hx', 'hy', 'wl', 'wr', 'wf', 'fl', 'fr', 'ey', 'sc'])o.P[k] = k === 'ey' ? 1 : 0; $('tags').append(o.tag, o.bub); o.bub.hidden = true; ducks.push(o); return o; }
+function mk(n, col, x, z, kind) { const m = kit(kind); scene.add(m.root, m.sd); m.towel(col); const o = { n, m, x, z, y: surf(x, z), yaw: 0, path: [], ph: rnd(0, 6), sq: 0, sv: 0, warm: 35, wait: rnd(3, 16), P: {}, until: 0, look: 0, tag: el('div', 'tag', n), bub: el('div', 'bub') }; for (const k of ['y', 'px', 'rz', 'hx', 'hy', 'wl', 'wr', 'wf', 'fl', 'fr', 'ey', 'sc', 'dx', 'dz'])o.P[k] = k === 'ey' ? 1 : 0; $('tags').append(o.tag, o.bub); o.bub.hidden = true; ducks.push(o); return o; }
 const say = (o, s, d = 3) => { o.bub.textContent = s; o.bub.hidden = false; o.until = uT.value + d; };
 const act = (o, k, d, f) => { o.act = { k, t: 0, d, f }; }, seatFree = (z, o) => { const u = z.seats.filter(s => !ducks.some(q => q !== o && q.seat === s)); return pick(u.length ? u : z.seats); };
 function goSeat(o, z) { o.seat = seatFree(z, o); o.goal = z; walk(o, o.seat[0], o.seat[1]); }
@@ -107,7 +107,7 @@ const land = (o, wet) => { o.sv = -3.4; if (wet) { drop(o.x, wet.base + WATER, o
 function duckStep(o, dt, t) {
   const m = o.m, P = {}, wet = poolAt(o.x, o.z), doing = o.act?.k; if (TEMP[o.item] && !TEMP[o.item].includes(doing)) setItem(o, null); if (doing !== 'foam' && doing !== 'rinse') m.fo.visible = false; m.tb.visible = !!o.tube && wet?.id === 'wave' && !o.ride; let mv = false, sp = 0;
   if (o.ride) o.ride(dt, t); else {
-    if (o.path.length) { const [a, b] = o.path[0], dx = a - o.x, dz = b - o.z, l = Math.hypot(dx, dz), v = (o === me || o.net ? 5.6 : 2.3) * (wet ? .55 : 1) * dt; mv = true; sp = v / dt; let d = Math.atan2(dx, dz) - o.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); o.yaw += d * Math.min(1, dt * 11); if (l <= v) { o.x = a; o.z = b; o.path.shift(); if (!o.path.length) { const f = o.after; o.after = null; f?.(); } } else { o.x += dx / l * v; o.z += dz / l * v; } }
+    if (o.path.length) { const [a, b] = o.path[0], dx = a - o.x, dz = b - o.z, l = Math.hypot(dx, dz), v = (o === me || o.net ? 5.6 : 2.3) * (o.boil ? 1.35 : 1) * (wet ? .55 : 1) * dt; mv = true; sp = v / dt; let d = Math.atan2(dx, dz) - o.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); o.yaw += d * Math.min(1, dt * 11); if (l <= v) { o.x = a; o.z = b; o.path.shift(); if (!o.path.length) { const f = o.after; o.after = null; f?.(); } } else { o.x += dx / l * v; o.z += dz / l * v; } }
     else if (o.keys) { mv = true; sp = 5; }
     else if (o.seat && !o.act?.free && Math.hypot(o.seat[0] - o.x, o.seat[1] - o.z) < .2 && !o.drift) { let d = o.seat[2] + (o.look || 0) * .0 - o.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); o.yaw += d * Math.min(1, dt * 7); }
     if (o.drift && wet) { const c = wet, a = Math.atan2(o.z - c.z, o.x - c.x) + dt * .22; o.x += (c.x + Math.cos(a) * c.rx * .62 - o.x) * dt; o.z += (c.z + Math.sin(a) * c.rz * .62 - o.z) * dt; o.yaw += dt * .35; }
@@ -117,7 +117,7 @@ function duckStep(o, dt, t) {
   // 몸짓 목표값
   const z = zoneAt(o.x, o.z), seated = !mv && !o.ride && !o.hop && !o.act?.free, pose = seated && (o.lie && z?.pose ? 'nap' : z?.pose), b = calm ? .3 : 1; if (o.zone && o.zone !== z) plain(o); o.zone = z;
   o.ph += dt * (mv ? 2 + sp * 1.9 : 2.1); const s = Math.sin(o.ph), c = Math.cos(o.ph);
-  Object.assign(P, { y: 0, px: 0, rz: 0, hx: 0, hy: 0, wl: 0, wr: 0, wf: 0, fl: 0, fr: 0, ey: 1, sc: 0 });
+  Object.assign(P, { y: 0, px: 0, rz: 0, hx: 0, hy: 0, wl: 0, wr: 0, wf: 0, fl: 0, fr: 0, ey: 1, sc: 0, dx: 0, dz: 0 });
   if (o.hop) { P.wl = P.wr = 1.25; P.fl = P.fr = .7; P.px = -.15; }
   else if (wet && !o.ride) { P.y = s * .035 * b + (wet.id === 'wave' ? waveY(o.x, o.z) + (o.tube ? .12 : 0) : 0); P.px = Math.cos(o.ph * .8) * .045 * b; P.rz = Math.sin(o.ph * .63) * .05 * b; P.fl = c * .6; P.fr = -c * .6; P.hy = Math.sin(t * .5 + o.look * 9) * .35; if (mv && Math.random() < dt * 4) ripple(o.x, o.z, .55); if (!mv && Math.random() < dt * .35) ripple(o.x, o.z, .4); if (z?.id === 'out' && !mv) P.ey = .12; }
   else if (mv) { P.y = Math.abs(s) * .085; P.rz = c * .15 * b; P.fl = s * .85; P.fr = -s * .85; P.hx = -.05 + Math.abs(c) * .06; P.wl = P.wr = .14 + Math.abs(s) * .1; }
@@ -127,6 +127,13 @@ function duckStep(o, dt, t) {
   else if (pose === 'nap') { P.y = .1; P.rz = 1.25; P.ey = .08; P.sc = Math.sin(t * 1.5 + o.look) * .035; P.wr = .15; P.hx = .15; }
   else { P.sc = Math.sin(o.ph) * .014; P.hy = Math.sin(t * .5 + o.look * 9) * .4; P.hx = Math.sin(t * .37 + o.look * 5) * .07; if (z?.id === 'ice') { P.rz = Math.sin(t * 34) * .025 * b; P.wl = P.wr = -.12; } }
   if (z?.id === 'cold' && !mv && !o.act) P.rz += Math.sin(t * 30) * .02 * b;
+  // 만땅: 1.7초 파닥파닥 뛰고 .7초 부들부들 떨기를 반복
+  if (o.boil && !o.act && !o.ride) {
+    const w = (t + o.look * 5) % 2.4 < 1.7 ? 1 : .25; P.ey = 1.25; P.rz += Math.sin(t * 27) * .2 * w * b; P.hy = Math.sin(t * 21) * .7 * w * b; P.hx = -.22 + Math.sin(t * 17) * .16 * b; P.wl = 1.5 + Math.sin(t * 25) * .9 * w; P.wr = 1.5 - Math.sin(t * 25) * .9 * w; P.wf = Math.sin(t * 19) * .5 * b;
+    if (!mv) { P.y += Math.abs(Math.sin(t * 9)) * .42 * w * b; P.px = Math.sin(t * 13) * .16 * b; P.dx = Math.sin(t * 5.3) * .3 * w * b; P.dz = Math.cos(t * 6.7) * .2 * w * b; P.fl = Math.sin(t * 24) * .9; P.fr = -P.fl; } else P.y += .08;
+    if (Math.random() < dt * 9) puff(o.x, o.y + 1.7, o.z, 1, { up: 2, s: .6 }); if (Math.random() < dt * 12) drop(o.x + rnd(-.3, .3), o.y + 1.3, o.z, 1, { up: 2.2, s: 1.8, r: .05 }); if (wet && Math.random() < dt * 5) { ripple(o.x, o.z, .6); drop(o.x, wet.base + WATER, o.z, 4, { up: 2.6, s: 1.8 }); }
+    if (o === me && !(o.until > t) && Math.random() < dt * .8) say(o, pick(['앗 뜨거 뜨거!', '으아아 익는다!', '냉탕! 냉탕!', '나 삶은 오리 된다!', '꽤애애액!']));
+  }
   // 동작
   const A = o.act; if (A) {
     A.t += dt; const k = A.t / A.d, u = A.t, e = Math.sin(Math.min(1, k) * PI); switch (A.k) {
@@ -158,12 +165,15 @@ function duckStep(o, dt, t) {
   if (o.pose2) Object.assign(P, o.pose2);
   if (o.item && !A && !P.wr) { P.wr = .55; P.wf = -.5; }
   if ((t + o.look * 7) % 3.7 < .13 && P.ey > .5) P.ey = .08;
-  const K = o.P, r = Math.min(1, dt * (A ? 20 : 12)); for (const k in P) K[k] += (P[k] - K[k]) * r;
+  const K = o.P, r = Math.min(1, dt * (A || o.boil ? 20 : 12)); for (const k in P) K[k] += (P[k] - K[k]) * r;
   o.sv += (-o.sq * 190 - o.sv * 11) * dt; o.sq = clamp(o.sq + o.sv * dt, -.28, .3);
-  const q = 1 + o.sq + K.sc; m.root.position.set(o.x, o.y + K.y, o.z); m.root.rotation.y = o.yaw; m.tilt.rotation.set(K.px + (o.tx || 0), 0, K.rz + (o.tz || 0)); m.tilt.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); m.hp.rotation.set(K.hx, K.hy, -K.rz * .5); m.ey.scale.y = K.ey; m.wr.rotation.set(K.wf, 0, K.wr); m.wl.rotation.set(K.wf, 0, -K.wl); m.fl.rotation.x = K.fl; m.fr.rotation.x = K.fr; m.it.position.set(.42 + K.wr * .06, .42 + Math.min(K.wr, 1.7) * .42, .42 - K.wf * .1);
+  const q = 1 + o.sq + K.sc; m.root.position.set(o.x + K.dx, o.y + K.y, o.z + K.dz); m.root.rotation.y = o.yaw; m.tilt.rotation.set(K.px + (o.tx || 0), 0, K.rz + (o.tz || 0)); m.tilt.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); m.hp.rotation.set(K.hx, K.hy, -K.rz * .5); m.ey.scale.y = K.ey; m.wr.rotation.set(K.wf, 0, K.wr); m.wl.rotation.set(K.wf, 0, -K.wl); m.fl.rotation.x = K.fl; m.fr.rotation.x = K.fr; m.it.position.set(.42 + K.wr * .06, .42 + Math.min(K.wr, 1.7) * .42, .42 - K.wf * .1);
   m.sd.position.set(o.x, (wet || o.ride ? -9 : surf(o.x, o.z) + .025), o.z); m.sd.scale.setScalar(clamp(1 - (o.y - surf(o.x, o.z)) * .4, .4, 1)); m.sd.scale.x *= 1 + Math.abs(K.rz) * .3;
   m.blush.color.setHSL(.03 - .03 * clamp(o.warm / 100, 0, 1), 1, .72 - o.warm * .0022); m.blush.opacity = .35 + o.warm * .006;
-  o.warm = clamp(o.warm + dt * (z?.heat ? z.heat * .5 : (35 - o.warm) * .03), 4, 100); if (z?.id === 'sauna' && !mv && o.warm > 50 && Math.random() < dt * 1.3) drop(o.x + rnd(-.3, .3), o.y + 1.2, o.z + .25, 1, { up: .4, s: .3, r: .05 }); if (o.warm > 72 && z?.id !== 'sauna' && Math.random() < dt * 2.4) puff(o.x, o.y + 1.5, o.z, 1, { s: .5 });
+  { const g = z?.heat ? z.heat * .5 : (35 - o.warm) * .03; if (!(g > 0 && o.warm >= (z?.max || 100))) o.warm = clamp(o.warm + dt * g, 4, z?.heat > 0 && z.max || 100); }
+  { const h = clamp((o.warm - 42) / 58, 0, 1); m.hot.value = clamp(h ** .75 * .94 + (o.boil ? Math.sin(t * 6) * .06 : 0), 0, 1); }
+  if (!o.boil && o.warm > 99.5 && z?.heat > 0) boil(o, 1); else if (o.boil && (z?.heat < -5 || o.warm < 70)) boil(o, 0, z?.heat < -5);
+  if (z?.id === 'sauna' && !mv && o.warm > 50 && Math.random() < dt * 1.3) drop(o.x + rnd(-.3, .3), o.y + 1.2, o.z + .25, 1, { up: .4, s: .3, r: .05 }); if (o.warm > 72 && z?.id !== 'sauna' && Math.random() < dt * 2.4) puff(o.x, o.y + 1.5, o.z, 1, { s: .5 });
 }
 let waveT = -99; const waveA = () => .16 + .84 * clamp((waveT + 15 - uT.value) / 3, 0, 1) * clamp((uT.value - waveT) / 1.5, 0, 1), waveY = (x, z) => .3 * waveA() * (Math.sin(x * .75 + uT.value * 2.6) * .7 + Math.sin(x * 1.3 + uT.value * 3.7 + z * .3) * .3);
 const hat = o => { o.m.sh.visible = !!o.sheep; o.m.nc.visible = !!o.cap && !o.sheep; o.m.tw.visible = !o.sheep && !o.cap; };
@@ -172,6 +182,14 @@ const FOOD = ['milk', 'sik', 'ice', 'egg'], TEMP = { fan: ['fan'], book: ['read'
 const setItem = (o, k) => { if (k === 'doll') o.doll = 1; if (!k && o.doll) k = 'doll'; const was = FOOD.includes(o.item); o.item = k; o.m.it.visible = !!k; if (k) o.m.it.geometry = o.m.items[k]; if (o === me && on && was !== FOOD.includes(k)) acts(); };
 // 공간을 나가면 기본 모습(수건만 얹은 오리)으로. 소품을 새로 만들면 여기에 더한다
 function plain(o) { const had = o.item || o.sheep || o.cap || o.tube; o.doll = 0; o.sheep = o.cap = o.tube = false; o.lie = o.drift = 0; hat(o); setItem(o, null); o.m.fo.visible = false; if (had && o === me) Net.send('st', state()); }
+// 따끈함이 만땅이면 난리가 나고, 냉탕이나 얼음방에 들어가면 치익 하고 풀린다
+function boil(o, v, dip) {
+  o.boil = v; if (v) { o.lie = o.drift = 0; puff(o.x, o.y + 1.6, o.z, 10, { up: 2.2 }); o.sv = 3; }
+  if (dip) { puff(o.x, o.y + 1, o.z, 22, { up: 2, s: 1.3 }); if (hear(o)) snd.hiss(1.8); if (!o.act && !o.path.length) act(o, 'shake', 1); }
+  if (o !== me || !on) return; $('warm').classList.toggle('full', !!v); acts();
+  if (v) { snd.quack(1.3); say(o, '앗 뜨거 뜨거!!'); tell('만땅! 푹 익었어요. 얼른 냉탕으로 뛰어요!'); } else if (dip) { say(o, '치이익… 살았다아~', 4); later(.1, () => tell('치이이익! 빨갛게 익은 몸이 식는 중이에요.')); }
+  Net.send('st', state());
+}
 // 구경하던 사람이 하는 반응: 하고 있던 일은 끊지 않는다
 const react = (o, k, d) => { if (!o.act?.f && !o.path.length && !o.ride) act(o, k, d); };
 const near = z => ducks.filter(o => o !== me && o.zone === z && !o.path.length).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
@@ -238,7 +256,7 @@ $('snd').onclick = async () => { try { if (!ac) { ac = new AudioContext(); noise
 
 /* ---------- 화면 ---------- */
 const btn = (s, f, c) => { const b = el('button', c, s); b.type = 'button'; b.onclick = f; return b; };
-function acts() { const A = $('acts'); if (me?.ride && me.zone?.id !== 'slide' && cur?.id === 'wheel') return A.replaceChildren(btn('다음에 내리기', () => { me.off = 1; Net.send('off', {}); tell('바닥에 닿으면 내려요.'); })); A.replaceChildren(...(FOOD.includes(me?.item) ? [btn('냠냠 먹기', () => { if (!me.ride && !me.hop) play('eat'); }, 'do')] : []), ...(cur?.a || []).map(([n, k]) => btn(n, () => { if (me.ride || me.hop) return; if (k === 'nap' && cur.id === 'inn' && !me.lie && !cur.seats.some(s => Math.hypot(s[0] - me.x, s[1] - me.z) < .3)) { goZone(cur); return tell('이불 자리로 가요. 도착하면 한 번 더 눌러주세요.'); } play(k); if (!['slide', 'slide2', 'ride'].includes(k)) step(cur.id); }, 'do')), ...[['인사', 'wave'], ['춤', 'dance'], ['꽥', 'quack']].map(([n, k]) => btn(n, () => { if (!me.ride) play(k); }))); A.scrollLeft = 0; }
+function acts() { const A = $('acts'); if (me?.ride && me.zone?.id !== 'slide' && cur?.id === 'wheel') return A.replaceChildren(btn('다음에 내리기', () => { me.off = 1; Net.send('off', {}); tell('바닥에 닿으면 내려요.'); })); A.replaceChildren(...(me?.boil ? [btn('냉탕으로 뛰어!', () => goZone(byId.cold), 'do sos')] : []), ...(FOOD.includes(me?.item) ? [btn('냠냠 먹기', () => { if (!me.ride && !me.hop) play('eat'); }, 'do')] : []), ...(cur?.a || []).map(([n, k]) => btn(n, () => { if (me.ride || me.hop) return; if (k === 'nap' && cur.id === 'inn' && !me.lie && !cur.seats.some(s => Math.hypot(s[0] - me.x, s[1] - me.z) < .3)) { goZone(cur); return tell('이불 자리로 가요. 도착하면 한 번 더 눌러주세요.'); } play(k); if (!['slide', 'slide2', 'ride'].includes(k)) step(cur.id); }, 'do')), ...[['인사', 'wave'], ['춤', 'dance'], ['꽥', 'quack']].map(([n, k]) => btn(n, () => { if (!me.ride) play(k); }))); A.scrollLeft = 0; }
 function show() { $('zn').textContent = cur ? cur.n : '목욕 광장'; tell(cur ? cur.id === 'talk' ? QS[qi][0] : cur.d : '바닥을 누르면 걸어가고, 끌면 주위를 둘러봐요.'); $('talk').hidden = cur?.id !== 'talk'; acts(); renderCourse();navB.forEach((b, i) => { const v = Z[i] === cur; b.setAttribute('aria-current', v); if (v) $('nav').scrollTo({ left: b.offsetLeft - $('nav').clientWidth / 2 + b.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' }); }); }
 function goZone(z) { if (me.ride) return tell('지금은 타는 중이에요!'); setOver(false); goSeat(me, z); sendWalk(); }
 const labels = Z.map(z => { const b = btn(z.n, () => goZone(z), 'spot'); $('spots').append(b); return b; }), navB = Z.map(z => btn(z.n, () => goZone(z))), swapB = btn('', () => setView(1 - view), 'go2'), swapL = btn('', () => setView(1 - view), 'spot go2'); $('nav').append(swapB, ...navB); $('spots').append(swapL);
@@ -278,7 +296,7 @@ $('dice').onclick = () => { $('nick').value = RN(); tow(pick(Object.keys(TOWEL))
 // 위치를 계속 보내지 않고 '어디로 간다', '무엇을 한다'만 보낸다. 길은 각자 화면에서 똑같이 계산한다.
 const friends = new Map(), num = (v, a, b, d = 0) => Number.isFinite(v) ? clamp(v, a, b) : d, str = (v, n) => typeof v === 'string' ? [...v.replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202f\u2060-\u206f]/g, ' ').trim()].slice(0, n).join('') : '';
 const r2 = v => Math.round(v * 100) / 100, at = () => ({ x: r2(me.x), z: r2(me.z), w: r2(me.yaw) }), seatId = o => { if (!o.seat) return null; for (let i = 0; i < Z.length; i++) { const k = Z[i].seats.indexOf(o.seat); if (k >= 0) return [i, k]; } return null; }, seatOf = s => Array.isArray(s) ? Z[s[0]]?.seats[s[1]] || null : null;
-let bathAt = 0; const state = () => ({ n: me.n, c: tc, ...at(), g: me.path.length ? me.path.at(-1).map(r2) : null, s: seatId(me), l: +!!me.lie, d: +!!me.drift, h: +!!me.sheep, e: +!!me.cap, u: +!!me.tube, k: me.item || null, r: me.ride ? 1 : 0, b: [bathI, bathAt], f: heavy });
+let bathAt = 0; const state = () => ({ n: me.n, c: tc, ...at(), g: me.path.length ? me.path.at(-1).map(r2) : null, s: seatId(me), l: +!!me.lie, d: +!!me.drift, h: +!!me.sheep, e: +!!me.cap, u: +!!me.tube, k: me.item || null, q: Math.round(me.warm), r: me.ride ? 1 : 0, b: [bathI, bathAt], f: heavy });
 function sendWalk() { const p = me.path.at(-1); if (p) Net.send('w', { ...at(), g: p.map(r2), s: seatId(me) }); }
 const seeded = s => { let k = Math.abs(s | 0); return a => a[(k = (k * 1103515245 + 12345) % 2147483648) % a.length]; };
 const LOCAL = ['zen'], FREEZE = ['slide', 'slide2', 'ride'];
@@ -291,6 +309,7 @@ function setFriend(d) {
   if (!o) { if (friends.size >= 24) return null; o = mk(n, '분홍', x, z); o.net = 1; o.id = d.i; o.raw = raw; o.look = Math.random(); o.tag.classList.add('fr'); friends.set(d.i, o); feed(n, '들어왔어요', 1); snd.chime(); people(); if (over) o.tag.hidden = true; }
   o.seen = Date.now(); if (o.n !== n) { o.n = n; o.tag.textContent = n; people(); } if (o.tc !== d.c && Object.hasOwn(TOWEL, d.c)) { o.tc = d.c; o.m.towel(d.c); }
   if (!o.ride && !o.act && !d.r) { const far = Math.hypot(o.x - x, o.z - z), moving = o.path.length; if (far > 9 || !moving && far > 2.5 && !d.g) { o.x = x; o.z = z; o.y = surf(x, z); o.path = []; o.yaw = num(d.w, -99, 99); } o.seat = seatOf(d.s); if (Array.isArray(d.g)) { const e = o.path.at(-1), gx = num(d.g[0], -25, 61), gz = num(d.g[1], -26.5, 20); if (!e || Math.hypot(e[0] - gx, e[1] - gz) > .6) { walk(o, gx, gz); } } else if (!moving && far > .5 && far <= 2.5) { const s = o.seat; walk(o, x, z); o.seat = s; } if (!o.path.length) { o.lie = !!d.l; o.drift = d.d ? 1 : 0; } }
+  if (Number.isFinite(d.q) && Math.abs(d.q - o.warm) > 8) o.warm = clamp(d.q, 4, 100);
   o.sheep = !!d.h; o.cap = !!d.e; o.tube = !!d.u; hat(o); if (!o.act) o.doll = 0, setItem(o, Object.hasOwn(o.m.items, d.k || '') ? d.k : null);
   if (Array.isArray(d.b) && num(d.b[1], 0, 9e15) > bathAt && d.b[0] >= 0 && d.b[0] < BATH.length && Number.isInteger(d.b[0])) { bathAt = d.b[1]; if (d.b[0] !== bathI) DO.bath(o, null, () => { }, null, pick, { b: d.b[0] }); } return o;
 }
