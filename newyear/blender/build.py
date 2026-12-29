@@ -240,6 +240,79 @@ finish('mal', .3)
 for i in range(60): ball(.17, ['#e8d3a4', '#d5ba85'][i % 2], (-8.85 + i * .3, 0, 0), (1.15, .8, .8), 1, (0, .5, 0))
 box(.1, .06, .9, '#dd3b2a', (0, -.1, -.35), bev=.02); ball(.26, '#dd3b2a', (0, 0, 0)); finish('rope', .3)
 
+# ========== 마을과 놀거리 ==========
+def tiled(W, D, Z, H, lift, rib=.5, nx=64, ny=18, snow=.4):
+    f = lambda x, y: Z + H * max(0, 1 - abs(y) / D) ** 1.3 + lift * (abs(x) / W) ** 3 * (.4 + .6 * abs(y) / D)
+    for top in (True, False):
+        bm = bmesh.new(); a, b = (nx, ny) if top else (16, 8); g = [[bm.verts.new((x, y, f(x, y) + (.09 * abs(math.sin(x * math.pi / rib)) if top else -.12))) for y in [-D + 2 * D * j / b for j in range(b + 1)]] for x in [-W + 2 * W * i / a for i in range(a + 1)]]
+        for i in range(a):
+            for j in range(b): q = (g[i][j], g[i+1][j], g[i+1][j+1], g[i][j+1]); bm.faces.new(q if top else q[::-1])
+        add(bm, (lambda c, n: SNOW if abs(c.y) < D * (snow + .13 * math.sin(c.x * 1.9 + c.y)) else '#44506a') if top else '#6b4a38', smooth=True)
+    tube([(x, 0, f(x, 0) + .14) for x in [-W + 2 * W * i / 12 for i in range(13)]], .17, '#e9e4d6', 7)
+# 한옥, 앞 = -y
+box(8, 5, .6, STN, (0, 0, .3), cut=3); box(6.8, 3.8, 2.7, '#f6ead2', (0, 0, 1.95), cut=3)
+for x in (-3.4, -1.15, 1.15, 3.4):
+    for y in (-1.95, 1.95): box(.26, .26, 2.8, '#7a4a2e', (x, y, 2))
+for y in (-1.98, 1.98): box(7.1, .2, .24, '#7a4a2e', (0, y, 3.25)); box(7.1, .2, .2, '#7a4a2e', (0, y, .75))
+box(7, 1.0, .16, '#a8703f', (0, -2.4, .72)); tiled(5, 3.5, 3.3, 1.7, .7); finish('house', .5)
+for x in (-2.28, 0, 2.28):
+    box(1.7, .08, 1.9, '#ffd27a', (x, -1.98, 2), bev=0)
+    for i in range(4): box(.05, .03, 1.9, '#8a5631', (x - .6 + i * .4, -2.03, 2), bev=0)
+    for i in range(4): box(1.7, .03, .05, '#8a5631', (x, -2.03, 1.3 + i * .45), bev=0)
+finish('housel', 0)
+# 포장마차 셋: 붕어빵, 어묵, 호떡. 앞 = -y
+def stall(c, k):
+    box(3.6, 1.5, 1.05, '#c98f5a', (0, 0, .52), cut=2); box(3.8, 1.7, .1, '#f3dfb8', (0, 0, 1.1)); box(3.62, .06, .5, c, (0, -.78, .6), bev=0)
+    for x in (-1.75, 1.75):
+        for y in (-.7, .7): cyl(.06, .06, 3, '#8a5631', (x, y, 1.5), n=8)
+    for i in range(8):
+        x = -1.75 + i * .5; col = c if i % 2 else '#fff6ea'
+        box(.5, 2.6, .07, col, (x, -.15, 3.05), (.16, 0, 0), 0); cyl(.25, .25, .06, col, (x, -1.42, 2.8), (math.pi/2, 0, 0), 12)
+    ball(1.3, SNOW, (0, .3, 3.05), (1.3, .75, .16), 2)
+    if k == 0:
+        box(1.3, .9, .2, '#34343f', (-.7, 0, 1.25))
+        for i in range(6): ball(.17, '#d98c3f', (-1.05 + (i % 3) * .36, -.2 + (i // 3) * .4, 1.42), (1.25, .7, .5)); 
+    if k == 1:
+        box(1.7, 1, .4, '#c9ced6', (-.5, 0, 1.3)); box(1.55, .85, .05, '#e9c98a', (-.5, 0, 1.49), bev=0)
+        for i in range(8): cyl(.02, .02, .7, '#c98f5a', (-1.1 + i * .17, -.2 + (i % 2) * .35, 1.75), (.15, .1, 0), 6); ball(.1, '#f0d3a0', (-1.1 + i * .17, -.2 + (i % 2) * .35, 1.55), (1, 1, 1.4), 1)
+    if k == 2:
+        cyl(.62, .62, .14, '#34343f', (-.6, 0, 1.22), n=24)
+        for i in range(5): cyl(.17, .17, .07, '#e0a04a', (-.6 + .34 * math.cos(i * 1.257), .34 * math.sin(i * 1.257), 1.33), n=14)
+    for i in range(3): cyl(.16, .13, .3, ['#fffaf0', '#ffd6cc', '#d9ecff'][i], (.8 + i * .36, .1, 1.3), n=12)
+stall('#e5392c', 0); finish('stall0', .5); stall('#2f8a6d', 1); finish('stall1', .5); stall('#ff9a2e', 2); finish('stall2', .5)
+# 손에 드는 간식
+ball(.17, '#d98c3f', (0, 0, 0), (1.25, .5, .8)); ball(.12, '#c47a30', (.2, 0, 0), (.7, .35, 1.1)); ball(.02, '#3a2218', (-.12, -.08, .04), n=1); finish('bung', .2)
+cyl(.014, .014, .7, '#c98f5a', (0, 0, 0), n=6)
+for i in range(3): ball(.1, ['#f0d3a0', '#e6bf82'][i % 2], (0, 0, .05 + i * .14), (1.2, .7, .8))
+finish('odeng', .2); cyl(.19, .19, .06, '#e0a04a', (0, 0, 0), (math.pi/2, 0, 0), 18); ball(.05, '#8a4a1e', (0, -.03, 0), (1.4, .5, 1.4), 1); finish('hotteok', .2)
+# 달집
+for i in range(18):
+    a = i / 18 * 2 * math.pi; b = Vector((2.1 * math.cos(a), 2.1 * math.sin(a), 0)); t = Vector((.25 * math.cos(a), .25 * math.sin(a), 5.2)); tube([b, t], .13, ['#8a5a36', '#74482a', '#9c6b42'][i % 3], 7)
+for i in range(26): a = i * 2.4; z = .4 + (i / 26) * 3.6; r = 2 - z * .38; ball(.42, ['#2c6b52', '#37805f'][i % 2], (r * math.cos(a), r * math.sin(a), z), (1, 1, .6), 1)
+for i in range(14): a = i / 14 * 2 * math.pi; ball(.42, ['#a9a39a', '#8f8a83'][i % 2], (2.9 * math.cos(a), 2.9 * math.sin(a), .15), (1, 1, .8), 2)
+finish('dal', .5)
+# 눈오리 눈사람, 복주머니, 썰매, 방패연, 동백 덤불, 결승문
+ball(.8, SNOW, (0, 0, .65), (1, 1.05, .9), 3); ball(.55, SNOW, (0, -.08, 1.65), n=3); ball(.18, '#ff9a2e', (0, -.62, 1.6), (1.2, 1.1, .45), 2)
+for s in (-1, 1): ball(.06, '#221a24', (s * .2, -.55, 1.8), n=1); ball(.09, '#ffb0a0', (s * .33, -.5, 1.62), (1, .5, .7), 1)
+lathe([(.4, -.1), (.52, -.08), (.54, .06), (.4, .1)], '#dd3b2a', 20, (0, -.03, 1.28)); box(.2, .1, .6, '#dd3b2a', (.3, -.5, 1.0), (.1, 0, .2)); finish('snowduck', .35)
+ball(.36, '#e5392c', (0, 0, .36), (1, .75, .95), 3); lathe([(.12, 0), (.2, .08), (.27, .2), (.2, .2), (.08, .1)], '#ff6a50', 16, (0, 0, .62)); cyl(.15, .15, .06, '#ffd45c', (0, 0, .68), n=14); ball(.15, '#ffd45c', (0, -.24, .36), (1, .3, 1), 2)
+for s in (-1, 1): ball(.06, '#ffd45c', (s * .2, -.1, .62), n=1); cyl(.015, .015, .25, '#ffd45c', (s * .2, -.1, .5), n=6)
+finish('pouch', .2)
+box(1.1, 1.7, .1, '#d9704a', (0, 0, .3)); box(1.1, .3, .1, '#d9704a', (0, -.92, .4), (-.7, 0, 0))
+for s in (-1, 1): box(.1, 1.9, .1, '#8a5631', (s * .42, 0, .08)); box(.08, .08, .2, '#8a5631', (s * .42, .5, .18)); box(.08, .08, .2, '#8a5631', (s * .42, -.5, .18))
+finish('sled', .4)
+box(1.5, .05, 1.9, '#fffaf0', (0, 0, 0), bev=0); box(1.5, .06, .45, '#e5392c', (0, 0, .72), bev=0); box(.7, .06, .5, '#3577e0', (-.4, 0, -.7), bev=0); box(.7, .06, .5, '#ffd23c', (.4, 0, -.7), bev=0); cyl(.32, .32, .08, '#c9b8e0', (0, 0, 0), (math.pi/2, 0, 0), 24)
+for i in range(6): box(.12, .03, .5, ['#e5392c', '#ffd23c'][i % 2], (0, 0, -1.25 - i * .5), (0, .3 * (-1) ** i, 0), 0)
+finish('kite', 0)
+for i in range(9): a = i * 2.4; r = .5 * math.sqrt(i / 9); ball(.4, ['#2c6b52', '#235a44'][i % 2], (r * 1.4 * math.cos(a), r * 1.4 * math.sin(a), .35 + .25 * (1 - r)), (1, 1, .85), 2)
+for i in range(9): a = i * 2.4 + .7; r = .75 * math.sqrt((i + 1) / 10); ball(.13, ['#ef3f4e', '#ff6f7d'][i % 2], (r * math.cos(a), r * math.sin(a) - .1, .85 - r * .35), (1, 1, .7), 1); ball(.045, '#ffd45c', (r * math.cos(a), r * math.sin(a) - .16, .92 - r * .35), n=1)
+for i in range(3): ball(.28, SNOW, (-.3 + i * .32, .12, .82), (1.1, .9, .4), 2)
+finish('bush', .4)
+for s in (-1, 1): cyl(.24, .2, 5, '#fffaf0', (s * 6.6, 0, 2.5), cuts=3); [cyl(.27, .27, .4, '#e5392c', (s * 6.6, 0, .6 + i * 1.1), n=16) for i in range(4)]; ball(.45, '#ffd45c', (s * 6.6, 0, 5.2))
+box(13.2, .3, 1.2, '#e5392c', (0, 0, 4.5), cut=2)
+for i in range(12): box(.55, .34, .3, '#fffaf0', (-6 + i * 1.09, 0, 4.05), bev=0); 
+finish('arch', .3)
+
 blob = b''; man = {}
 for k, arrs in assets.items():
     e = {'v': len(arrs[0]), 'i': len(arrs[3])}
