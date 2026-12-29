@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>둥둥랜드 새해 광장</title>
+<meta name="claude:search" content="오리가 되어 눈 내리는 광장에서 2027년 새해를 맞는 온라인 3D 게임. 다 같이 카운트다운을 하고 보신각 종을 33번 치고, 떡 점프맵, 색깔 발판, 눈싸움을 하고 소원 풍등과 폭죽을 올린다. 제야의 종, 새해 카운트다운, 로블록스 같은 점프맵 게임이라고도 부를 수 있다.">
+<meta property="og:title" content="둥둥랜드 새해 광장"><meta property="og:description" content="오리가 되어 같이 카운트다운하고 종 치자! 별명만 정하면 바로 입장."><meta property="og:image" content="https://ori-ipsuilji.github.io/dungdungland/og.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Jua&display=swap">
+<style>
+:root{color-scheme:light;--ink:#3a1230;--red:#dd3b2a;--paper:#fffaf5;--pink:#ffd9d0;--line:#ecb9ae}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#2b2358;color:var(--ink);font:16px/1.45 "IBM Plex Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,p{margin:0}h1,h2,#clock b,#ten,#call b{font-family:Jua,sans-serif;font-weight:400;line-height:1.1}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:14px;padding:6px 14px;background:var(--paper);font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+button:hover{background:var(--pink)}button:active{transform:scale(.95)}button:disabled{opacity:.55}
+.go{background:var(--red);color:#fff}.go:hover{background:#b92c1f}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input{user-select:text;-webkit-user-select:text;touch-action:auto;flex:1;height:46px;width:100%;font-size:16px;border:1px solid #c98577;border-radius:12px;padding:0 12px;background:#fff}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags>*{position:absolute;left:0;top:0;will-change:transform}
+.tag{font-size:13px;font-weight:600;padding:0 8px;border-radius:8px;background:#fffaf5dd;white-space:nowrap}.tag.me{background:var(--red);color:#fff}
+.bub{background:var(--paper);border-radius:14px;padding:5px 12px;font-weight:600;font-size:15px;width:max-content;max-width:230px;text-align:center;overflow-wrap:anywhere;z-index:1}
+.wish{font:18px Jua,sans-serif;color:#fff;text-shadow:0 1px 6px #000c;width:max-content;max-width:240px;text-align:center;overflow-wrap:anywhere}
+#clock{position:fixed;top:10px;left:50%;translate:-50% 0;text-align:center;color:#fff;text-shadow:0 2px 10px #0009;pointer-events:none;white-space:nowrap}
+#clock span{display:block;font-size:14px;font-weight:600}#clock b{display:block;font-size:clamp(28px,6vw,50px);font-variant-numeric:tabular-nums}
+#left,#right{position:fixed;top:10px;display:grid;gap:6px;z-index:2}#left{left:10px;justify-items:start}#right{right:10px;justify-items:end}
+#left button,#right button{font-size:14px;padding:4px 12px}
+#feed{display:grid;gap:4px;justify-items:start;pointer-events:none;max-width:min(270px,48vw)}
+#feed p{background:#3a1230d0;color:#fff;border-radius:12px;padding:3px 11px;font-size:14px;overflow-wrap:anywhere}#feed b{margin-right:6px;color:#ffc9bd}
+#ten{position:fixed;left:50%;top:44%;translate:-50% -50%;font-size:min(56vw,46vh);color:#fff;text-shadow:0 6px 0 var(--red),0 10px 50px #0008;pointer-events:none;white-space:nowrap}
+#ten.word{top:62%;font-size:min(10.5vw,76px);text-align:center}
+#call{position:fixed;left:50%;top:104px;translate:-50% 0;background:var(--paper);border-radius:18px;padding:8px 18px;text-align:center;pointer-events:none;white-space:nowrap;font-size:14px;font-weight:600}#call b{display:block;font-size:26px}
+#acts{position:fixed;left:0;right:0;bottom:10px;display:flex;gap:7px;overflow-x:auto;padding:4px max(10px,calc(50% - 440px));scrollbar-width:none;touch-action:pan-x}#acts button{flex:none}#acts :first-child{margin-left:auto}#acts :last-child{margin-right:auto}
+#jump{position:fixed;right:18px;bottom:80px;width:84px;height:84px;border-radius:50%;font:22px Jua,sans-serif;background:var(--red);color:#fff;touch-action:none}
+#stick{position:fixed;left:18px;bottom:74px;width:116px;height:116px;border-radius:50%;background:#fffaf53d;border:2px solid #fffaf5aa;touch-action:none}#stick i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:var(--paper)}
+.card{position:fixed;left:50%;translate:-50% 0;width:min(430px,calc(100% - 24px));background:var(--paper);border-radius:22px;padding:16px;display:grid;gap:10px;z-index:4;max-height:86%;overflow:auto}
+#join{bottom:4vh}#pop,#ask{top:50%;translate:-50% -50%}.card h2{font-size:25px}.hd,.in{display:flex;gap:8px;align-items:center}.hd{justify-content:space-between}.card button:not(.go){background:var(--pink)}
+#cols{display:flex;gap:9px;flex-wrap:wrap}#cols button{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;border:3px solid var(--paper);box-shadow:0 0 0 1px #b4776a}#cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}td+td,th+th{text-align:right;white-space:nowrap}
+small{font-size:13px;color:#7a4a58}#oops{color:#a3190b;font-weight:600}
+.play{display:none}.on .play{display:block}.on div.play.flex{display:flex}.on #left,.on #right{display:grid}#left,#right{display:none}.on #join{display:none}
+@media(hover:hover) and (pointer:fine){#stick,#jump{display:none!important}}
+@media(max-width:620px){#left,#right{top:92px}#call{top:196px}}
+</style></head><body>
+<canvas id="cv" aria-label="새해 광장 3D 화면"></canvas><div id="tags" aria-hidden="true"></div>
+<div id="clock"><span id="cl1">2027년까지</span><b id="cl2">…</b></div>
+<div id="ten" aria-live="assertive" hidden></div><div id="call" role="status" hidden></div>
+<div id="left"><button id="who">혼자 있어요</button><div id="feed" aria-live="polite"></div></div>
+<div id="right"><button id="inv" class="go" hidden>친구 초대</button><button id="snd" aria-pressed="true">소리 끄기</button><button id="reh">카운트다운 미리 보기</button></div>
+<div id="acts" class="play flex"></div>
+<div id="stick" class="play" aria-hidden="true"><i></i></div><button id="jump" class="play">점프</button>
+<form id="join" class="card"><h1 style="font-size:32px">둥둥랜드 새해 광장</h1><p id="jp">오리가 되어 같이 카운트다운하고, 종 치고, 놀자!</p>
+<div class="in"><input id="nick" maxlength="8" aria-label="별명" placeholder="별명 (8자까지)" autocomplete="off"><button class="go" id="go" disabled>여는 중…</button></div><p id="oops" role="alert" hidden></p>
+<div id="cols" role="group" aria-label="수건 무늬"></div><small id="how">움직이기 WASD나 방향키, 점프 스페이스, 둘러보기 마우스 끌기</small></form>
+<form id="ask" class="card" hidden><div class="hd"><h2 id="aq"></h2><button type="button" id="ax">닫기</button></div><div class="in"><input id="ai" maxlength="40" aria-labelledby="aq" autocomplete="off"><button class="go">보내기</button></div></form>
+<section id="pop" class="card" hidden aria-label="같이 있는 친구"><div class="hd"><h2>광장 기록판</h2><button id="px">닫기</button></div><table><thead><tr><th>오리</th><th>점프맵</th><th>발판 승리</th></tr></thead><tbody id="tb"></tbody></table><div id="lk"><input id="link" readonly aria-label="초대 링크"><div class="in" style="margin-top:8px"><button id="copy" class="go">링크 복사</button><button id="priv">우리끼리 방 만들기</button></div></div></section>
+<script src="../vendor/three-0.149.0.min.js"></script>
+<script src="base.js?v=1"></script><script src="../duck.js?v=5"></script><script src="net.js?v=1"></script><script src="game.js?v=1"></script>
+</body></html>
