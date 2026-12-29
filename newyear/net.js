@@ -16,7 +16,11 @@ const Net = (() => {
   };
   let token = keep.get('token'); if (!/^[a-z0-9]{40}$/.test(token || '')) { token = code(40); keep.set('token', token); }
   N.rpc = async (f, a = {}) => { await lib(); sb ||= window.supabase.createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } }); const { data, error } = await sb.rpc(f, { p_room: N.room || 'plaza', p_token: token, ...a }); if (error) throw error; return data; };
-  N.send = (t, d) => { if (N.live) ch.send({ type: 'broadcast', event: 'm', payload: { ...d, t, i: N.id } }); };
+  // 무료 요금제는 보낸 것과 받은 것을 합쳐 초당 100개까지. 한 번 보내면 방 인원만큼 세므로 사람이 많을수록 덜 보낸다.
+  // must가 없으면 여유가 없을 때 버린다(내 화면에는 그대로 보인다). 보냈으면 true.
+  let bank = 4, at = 0; N.crowd = () => [1, 1]; N.sent = 0;
+  N.room4 = () => { const t = performance.now(), [n, busy] = N.crowd(); bank = Math.min(4, bank + (t - at) / 1000 * Math.min(3, 55 / (n * busy))); at = t; return bank >= 1; };
+  N.send = (t, d, must) => { if (!N.live || !N.room4() && !must) return false; bank = Math.max(-5, bank - 1); N.sent++; ch.send({ type: 'broadcast', event: 'm', payload: { ...d, t, i: N.id } }); return true; };
   N.link = () => location.origin + location.pathname + (N.room ? '#r-' + N.room : N.no > 1 ? '#p-' + N.no : '');
   N.newRoom = () => { location.hash = '#r-' + code(10); location.reload(); };
   addEventListener('hashchange', () => { if (hash() !== N.room) location.reload(); });
